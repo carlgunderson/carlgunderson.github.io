@@ -1,4 +1,4 @@
-# Tests, builds and deploys news/ (news.carlgunderson.com) to Cloudflare Workers.
+# Tests, builds and deploys news/ (feed.carlgunderson.com) to Cloudflare Workers.
 # Runs only when news/ changes on main. Needs two repository secrets:
 #   CLOUDFLARE_API_TOKEN   (Workers Scripts, D1, Workers Routes: Edit; Zone: Read)
 #   CLOUDFLARE_ACCOUNT_ID

@@ -26,10 +26,10 @@
   ],
 
   // Creates the DNS record and certificate for the subdomain on deploy.
-  "routes": [{ "pattern": "news.carlgunderson.com", "custom_domain": true }],
+  "routes": [{ "pattern": "feed.carlgunderson.com", "custom_domain": true }],
 
   "vars": {
-    "SITE_URL": "https://news.carlgunderson.com",
+    "SITE_URL": "https://feed.carlgunderson.com",
     "RETENTION_DAYS": "7"
   }
 }

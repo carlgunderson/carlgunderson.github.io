@@ -1,7 +1,7 @@
 import { sources, type Source } from '../shared/sources'
 import { parseFeed, type ParsedEntry } from './parse'
 
-const USER_AGENT = 'news.carlgunderson.com/1.0 (personal feed reader)'
+const USER_AGENT = 'feed.carlgunderson.com/1.0 (personal feed reader)'
 const FETCH_TIMEOUT_MS = 20_000
 // Items claiming a publish date in the future are clamped to fetch time.
 const FUTURE_SKEW_MS = 10 * 60_000

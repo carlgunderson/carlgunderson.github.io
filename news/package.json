@@ -1,7 +1,7 @@
 {
   "name": "news",
   "version": "0.1.0",
-  "description": "news.carlgunderson.com: daily current-events aggregator and reader",
+  "description": "feed.carlgunderson.com: daily current-events aggregator and reader",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.5",

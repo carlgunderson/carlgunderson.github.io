@@ -1,4 +1,4 @@
-# news.carlgunderson.com
+# feed.carlgunderson.com
 
 Personal daily current-events reader. One Cloudflare Worker:
 
@@ -37,7 +37,7 @@ pnpm test
 
 ## Deploy
 
-First deploy from your Mac (creates the D1 database, the Worker and the `news.carlgunderson.com` DNS record):
+First deploy from your Mac (creates the D1 database, the Worker and the `feed.carlgunderson.com` DNS record):
 
 ```zsh
 cd news

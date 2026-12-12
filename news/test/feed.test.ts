@@ -19,7 +19,7 @@ describe('renderRss', () => {
         paywalled: false,
         publishedAt: Date.parse('2026-12-12T12:00:00Z'),
       }],
-      'https://news.carlgunderson.com',
+      'https://feed.carlgunderson.com',
       null,
     )
     expect(xml).toContain('<title>Rust &amp; &lt;Go&gt;</title>')
