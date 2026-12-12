@@ -45,16 +45,30 @@ const fetchSource = async (source: Source, prev: Validators | null) => {
   }
 }
 
-const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry[], now: number) => {
-  if (!entries.length) return
+// Some feeds (Hugging Face, Deno, Bun) ship their whole archive. Only the
+// newest entries inside the retention window are worth writing.
+const MAX_ENTRIES_PER_SOURCE = 50
+
+export const recentEntries = (entries: ParsedEntry[], now: number, retentionMs: number) =>
+  entries
+    .map(e => ({ ...e, publishedAt: Math.min(e.publishedAt ?? now, now + FUTURE_SKEW_MS) }))
+    .filter(e => e.publishedAt >= now - retentionMs)
+    .sort((a, b) => b.publishedAt - a.publishedAt)
+    .slice(0, MAX_ENTRIES_PER_SOURCE)
+
+const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry[], now: number, retentionMs: number) => {
+  const recent = recentEntries(entries, now, retentionMs)
+  if (!recent.length) return
+  // The WHERE keeps unchanged rows untouched, so a refetch costs no D1 writes.
   const insert = db.prepare(
     `INSERT INTO items (id, source_id, title, link, summary, image, published_at, fetched_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT (id) DO UPDATE SET title = excluded.title, summary = excluded.summary`,
+     ON CONFLICT (id) DO UPDATE SET title = excluded.title, summary = excluded.summary
+     WHERE items.title IS NOT excluded.title OR items.summary IS NOT excluded.summary`,
   )
   const rows = await Promise.all(
-    entries.map(async e => {
-      const published = Math.min(e.publishedAt ?? now, now + FUTURE_SKEW_MS)
+    recent.map(async e => {
+      const published = e.publishedAt
       return insert.bind(await itemId(source.id, e), source.id, e.title, e.link, e.summary, e.image, published, now)
     }),
   )
@@ -67,6 +81,7 @@ export const ingest = async (env: Env, now = Date.now()) => {
     'SELECT source_id, etag, last_modified, last_attempt FROM source_state',
   ).all<Validators & { source_id: string; last_attempt: number }>()
   const prev = new Map(prevRows.map(r => [r.source_id, r]))
+  const retentionMs = Number(env.RETENTION_DAYS || 7) * 86_400_000
   // Small slack so a 60-minute source is not skipped by a few seconds of cron jitter.
   const due = (s: (typeof sources)[number]) =>
     now - (prev.get(s.id)?.last_attempt ?? 0) >= (s.everyMinutes ?? DEFAULT_EVERY_MINUTES) * 60_000 - 60_000
@@ -80,7 +95,7 @@ export const ingest = async (env: Env, now = Date.now()) => {
     batch.map(async source => {
       try {
         const { entries, validators } = await fetchSource(source, prev.get(source.id) ?? null)
-        if (entries) await storeEntries(DB, source, entries, now)
+        if (entries) await storeEntries(DB, source, entries, now, retentionMs)
         await DB.prepare(
           `INSERT INTO source_state (source_id, last_attempt, last_success, last_error, item_count, etag, last_modified)
            VALUES (?1, ?2, ?2, NULL, COALESCE(?3, 0), ?4, ?5)
@@ -101,7 +116,6 @@ export const ingest = async (env: Env, now = Date.now()) => {
     }),
   )
 
-  const retentionMs = Number(env.RETENTION_DAYS || 7) * 86_400_000
   await DB.batch([
     DB.prepare('DELETE FROM items WHERE published_at < ?').bind(now - retentionMs),
     DB.prepare(
