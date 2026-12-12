@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
-import type { ItemsResponse, MarketsResponse, SourcesResponse } from '../shared/types'
+import type { ItemsResponse, MarketsResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
 import type { Category, ItemType } from '../shared/sources'
 
 const get = async <T>(path: string): Promise<T> => {
@@ -37,4 +37,9 @@ export const marketsQuery = queryOptions({
   queryKey: ['markets'],
   queryFn: () => get<MarketsResponse>('/api/markets'),
   staleTime: 10 * 60_000,
+})
+
+export const watchlistQuery = queryOptions({
+  queryKey: ['watchlist'],
+  queryFn: () => get<WatchlistResponse>('/api/watchlist'),
 })

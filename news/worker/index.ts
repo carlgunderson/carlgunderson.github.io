@@ -1,9 +1,10 @@
 import { isCategory, isItemType, sources, sourceById } from '../shared/sources'
-import type { MarketsResponse, SourcesResponse } from '../shared/types'
+import type { MarketsResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
 import { itemImage, lastIngest, listItems, sourceStates } from './db'
 import { renderRss } from './feed'
 import { ingest } from './ingest'
 import { latestMovers, refreshMovers } from './markets'
+import { lastWatchlistFetch, readWatchlist, refreshWatchlist } from './watchlist'
 
 // If the cron has not run for this long (fresh deploy, missed trigger),
 // the next API read kicks off an ingest in the background.
@@ -11,6 +12,7 @@ const STALE_MS = 30 * 60_000
 // Movers refresh on their own cron after the US close; this is the backstop.
 const MOVERS_STALE_MS = 12 * 3_600_000
 const MOVERS_CRON = '15 22 * * 1-5'
+const WATCHLIST_CRON = '5-59/15 * * * *'
 // Thumbnails render at most 160 CSS px wide; 2x for retina.
 const THUMB_WIDTH = 320
 
@@ -116,6 +118,15 @@ export default {
         return json(body, 300)
       }
 
+      case '/api/watchlist': {
+        const configured = !!env.FINNHUB_API_KEY
+        const last = await lastWatchlistFetch(env.DB)
+        if (configured && (!last || Date.now() - last > STALE_MS))
+          ctx.waitUntil(refreshWatchlist(env).catch(e => console.error(String(e))))
+        const body: WatchlistResponse = { items: await readWatchlist(env.DB), configured }
+        return json(body, 60)
+      }
+
       case '/feed.xml': {
         await refreshIfStale(env, ctx)
         const { items, updatedAt } = await listItems(env.DB, { limit: 100 })
@@ -132,8 +143,12 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(
-      controller.cron === MOVERS_CRON ? refreshMovers(env, { force: true }).catch(e => console.error(String(e))) : ingest(env),
-    )
+    const job =
+      controller.cron === MOVERS_CRON
+        ? refreshMovers(env, { force: true })
+        : controller.cron === WATCHLIST_CRON
+          ? refreshWatchlist(env)
+          : ingest(env)
+    ctx.waitUntil(job.catch(e => console.error(String(e))))
   },
 } satisfies ExportedHandler<Env>

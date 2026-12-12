@@ -59,3 +59,12 @@ pnpm exec wrangler secret put ALPHA_VANTAGE_API_KEY
 ```
 
 Without the secret the panel stays hidden.
+
+### Watchlist
+
+`/watchlist` shows price, daily change and up to three company-news headlines (last 3 days) for each ticker in [`shared/watchlist.ts`](shared/watchlist.ts) (max 20), from Finnhub's free tier, refreshed every 15 minutes. Get a free key at <https://finnhub.io>, then:
+
+```zsh
+pnpm exec wrangler secret put FINNHUB_API_KEY
+```
+

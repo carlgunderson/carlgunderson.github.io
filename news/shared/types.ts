@@ -64,3 +64,20 @@ export type MarketsResponse = {
   movers: MarketMovers | null
   configured: boolean
 }
+
+export type WatchItem = {
+  ticker: string
+  price: number | null
+  change: number | null
+  changePct: number | null
+  prevClose: number | null
+  // Quote time from Finnhub (ms).
+  quotedAt: number | null
+  news: MoverNews[]
+  fetchedAt: number
+}
+
+export type WatchlistResponse = {
+  items: WatchItem[]
+  configured: boolean
+}
