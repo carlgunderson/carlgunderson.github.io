@@ -50,7 +50,38 @@ const JustIn = ({ now }: { now: number }) => {
   )
 }
 
-const Tabs = ({ category, type }: FeedSearch) => (
+const RefreshIcon = () => (
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"
+    />
+  </svg>
+)
+
+type FreshnessProps = { updatedAt: number | null | undefined; pending: boolean; fetching: boolean; now: number; onRefresh: () => void }
+
+const Freshness = ({ updatedAt, pending, fetching, now, onRefresh }: FreshnessProps) => (
+  <div className="freshness">
+    <span>{updatedAt ? timeAgo(updatedAt, now) : pending ? 'Loading…' : 'Waiting for first fetch'}</span>
+    <button
+      type="button"
+      className={`refresh${fetching ? ' spinning' : ''}`}
+      onClick={onRefresh}
+      disabled={fetching}
+      aria-label="Refresh"
+      title="Refresh"
+    >
+      <RefreshIcon />
+    </button>
+  </div>
+)
+
+const Tabs = ({ category, type, source, freshness }: FeedSearch & { freshness: FreshnessProps }) => (
   <div className="filters">
     <nav className="tabs" aria-label="Category">
       <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ type }} className={!category ? 'active' : ''}>All</Link>
@@ -60,14 +91,22 @@ const Tabs = ({ category, type }: FeedSearch) => (
         </Link>
       ))}
     </nav>
+    <div className="filters-row">
     <nav className="chips" aria-label="Type">
-      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category }} className={!type ? 'active' : ''}>Everything</Link>
+      {source && (
+        <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type }} className="active source-chip" title="Clear source filter">
+          {sourceById.get(source)?.name ?? source} ✕
+        </Link>
+      )}
+      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, source }} className={!type ? 'active' : ''}>Everything</Link>
       {(Object.entries(itemTypes) as [ItemType, string][]).map(([key, label]) => (
-        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type: key }} className={type === key ? 'active' : ''}>
+        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type: key, source }} className={type === key ? 'active' : ''}>
           {label}
         </Link>
       ))}
     </nav>
+    <Freshness {...freshness} />
+    </div>
   </div>
 )
 
@@ -89,20 +128,13 @@ export const Feed = (filters: FeedSearch) => {
 
   const items = q.data?.pages.flatMap(p => p.items) ?? []
   const updatedAt = q.data?.pages[0]?.updatedAt
-  const source = filters.source ? sourceById.get(filters.source) : undefined
 
   return (
     <main>
-      <Tabs {...filters} />
-      <div className="status-bar">
-        <span>
-          {source ? <>Showing <strong>{source.name}</strong> · <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{}}>clear</Link> · </> : null}
-          {updatedAt ? `Updated ${timeAgo(updatedAt, now)}` : q.isPending ? 'Loading…' : 'Waiting for first fetch'}
-        </span>
-        <button type="button" className="refresh" onClick={() => q.refetch()} disabled={q.isFetching}>
-          {q.isFetching ? 'Refreshing…' : 'Refresh'}
-        </button>
-      </div>
+      <Tabs
+        {...filters}
+        freshness={{ updatedAt, pending: q.isPending, fetching: q.isFetching, now, onRefresh: () => q.refetch() }}
+      />
 
       {!filters.category && !filters.type && !filters.source && <JustIn now={now} />}
 
