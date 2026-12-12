@@ -83,9 +83,37 @@ export const parseMovers = (body: AvResponse): Omit<MarketMovers, 'day'> & { day
   }
 }
 
-export const refreshMovers = async (env: Env) => {
+// Free keys allow 25 requests/day. Every attempt, failed or not, is recorded,
+// and no new attempt starts within MIN_ATTEMPT_GAP_MS of the last one.
+const MIN_ATTEMPT_GAP_MS = 60 * 60_000
+
+export const claimAttempt = async (db: D1Database, now = Date.now()) => {
+  // Atomic: only succeeds if the previous attempt is old enough.
+  const { meta } = await db
+    .prepare(
+      `INSERT INTO meta (key, value) VALUES ('movers_attempt', ?1)
+       ON CONFLICT (key) DO UPDATE SET value = ?1 WHERE CAST(value AS INTEGER) <= ?2`,
+    )
+    .bind(String(now), now - MIN_ATTEMPT_GAP_MS)
+    .run()
+  return meta.changes > 0
+}
+
+// Alpha Vantage echoes the API key in its error text; never log or store it.
+export const redact = (message: string, key: string) => (key ? message.split(key).join('[redacted]') : message)
+
+export const refreshMovers = async (env: Env, { force = false } = {}) => {
   const key = env.ALPHA_VANTAGE_API_KEY
   if (!key) return null
+  if (!(await claimAttempt(env.DB)) && !force) return null
+  try {
+    return await fetchAndStore(env, key)
+  } catch (err) {
+    throw new Error(redact(err instanceof Error ? err.message : String(err), key))
+  }
+}
+
+const fetchAndStore = async (env: Env, key: string) => {
   const res = await fetch(`https://www.alphavantage.co/query?function=TOP_GAINERS_LOSERS&apikey=${encodeURIComponent(key)}`, {
     signal: AbortSignal.timeout(15_000),
   })

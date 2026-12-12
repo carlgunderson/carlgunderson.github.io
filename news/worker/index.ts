@@ -111,7 +111,7 @@ export default {
         const latest = await latestMovers(env.DB)
         const configured = !!env.ALPHA_VANTAGE_API_KEY
         if (configured && (!latest || Date.now() - latest.fetchedAt > MOVERS_STALE_MS))
-          ctx.waitUntil(refreshMovers(env).catch(console.error))
+          ctx.waitUntil(refreshMovers(env).catch(e => console.error(String(e))))
         const body: MarketsResponse = { movers: latest?.movers ?? null, configured }
         return json(body, 300)
       }
@@ -132,6 +132,8 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(controller.cron === MOVERS_CRON ? refreshMovers(env) : ingest(env))
+    ctx.waitUntil(
+      controller.cron === MOVERS_CRON ? refreshMovers(env, { force: true }).catch(e => console.error(String(e))) : ingest(env),
+    )
   },
 } satisfies ExportedHandler<Env>

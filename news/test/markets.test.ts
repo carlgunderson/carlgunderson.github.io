@@ -26,3 +26,10 @@ describe('parseMovers', () => {
     expect(() => parseMovers({ Information: 'rate limit reached' })).toThrow(/rate limit/)
   })
 })
+
+describe('redact', async () => {
+  const { redact } = await import('../worker/markets')
+  it('removes the key from provider error text', () => {
+    expect(redact('We have detected your API key as ABC123 and', 'ABC123')).toBe('We have detected your API key as [redacted] and')
+  })
+})
