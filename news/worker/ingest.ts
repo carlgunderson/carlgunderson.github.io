@@ -3,6 +3,7 @@ import { parseFeed, type ParsedEntry } from './parse'
 
 const USER_AGENT = 'feed.carlgunderson.com/1.0 (personal feed reader)'
 const FETCH_TIMEOUT_MS = 20_000
+const MAX_FETCHES_PER_RUN = 40
 // Items claiming a publish date in the future are clamped to fetch time.
 const FUTURE_SKEW_MS = 10 * 60_000
 
@@ -69,7 +70,12 @@ export const ingest = async (env: Env, now = Date.now()) => {
   // Small slack so a 60-minute source is not skipped by a few seconds of cron jitter.
   const due = (s: (typeof sources)[number]) =>
     !s.everyMinutes || now - (prev.get(s.id)?.last_attempt ?? 0) >= s.everyMinutes * 60_000 - 60_000
-  const batch = sources.filter(due)
+  // Free Workers may make 50 outbound requests per invocation. Fetch the
+  // longest-waiting sources first, up to the cap; the rest go next run.
+  const batch = sources
+    .filter(due)
+    .sort((a, b) => (prev.get(a.id)?.last_attempt ?? 0) - (prev.get(b.id)?.last_attempt ?? 0))
+    .slice(0, MAX_FETCHES_PER_RUN)
   const results = await Promise.allSettled(
     batch.map(async source => {
       try {

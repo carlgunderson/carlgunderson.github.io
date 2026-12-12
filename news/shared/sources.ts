@@ -14,6 +14,8 @@ export type ItemType = keyof typeof itemTypes
 export const categories = {
   breaking: 'Top stories',
   tech: 'Tech',
+  dev: 'Dev',
+  ai: 'AI',
   geopolitics: 'Geopolitics',
   'us-politics': 'US politics',
   finance: 'Finance',
@@ -209,6 +211,33 @@ const breaking: Source[] = [
   },
 ]
 
+// Web development, JavaScript/TypeScript ecosystem. Primary sources
+// (project blogs) plus the curated weeklies that summarize the rest.
+const dev: Source[] = [
+  feed('javascript-weekly', 'JavaScript Weekly', 'https://cprss.s3.amazonaws.com/javascriptweekly.com.xml', 'https://javascriptweekly.com/', 'dev'),
+  feed('node-weekly', 'Node Weekly', 'https://cprss.s3.amazonaws.com/nodeweekly.com.xml', 'https://nodeweekly.com/', 'dev'),
+  feed('frontend-focus', 'Frontend Focus', 'https://cprss.s3.amazonaws.com/frontendfoc.us.xml', 'https://frontendfoc.us/', 'dev'),
+  feed('typescript-blog', 'TypeScript blog', 'https://devblogs.microsoft.com/typescript/feed/', 'https://devblogs.microsoft.com/typescript/', 'dev'),
+  feed('react-blog', 'React blog', 'https://react.dev/rss.xml', 'https://react.dev/blog', 'dev'),
+  feed('vite-blog', 'Vite blog', 'https://vite.dev/blog.rss', 'https://vite.dev/blog', 'dev'),
+  feed('deno-blog', 'Deno blog', 'https://deno.com/feed', 'https://deno.com/blog', 'dev'),
+  feed('bun-blog', 'Bun blog', 'https://bun.sh/rss.xml', 'https://bun.sh/blog', 'dev'),
+  feed('chrome-developers', 'Chrome for Developers', 'https://developer.chrome.com/static/blog/feed.xml', 'https://developer.chrome.com/blog', 'dev'),
+  feed('web-dev', 'web.dev', 'https://web.dev/static/blog/feed.xml', 'https://web.dev/blog', 'dev'),
+  feed('smashing', 'Smashing Magazine', 'https://www.smashingmagazine.com/feed/', 'https://www.smashingmagazine.com/', 'dev'),
+  feed('lobsters-js', 'Lobsters: javascript', 'https://lobste.rs/t/javascript.rss', 'https://lobste.rs/t/javascript', 'dev'),
+]
+
+// Open-source LLMs and the practitioners who track them.
+const ai: Source[] = [
+  feed('hugging-face', 'Hugging Face blog', 'https://huggingface.co/blog/feed.xml', 'https://huggingface.co/blog', 'ai'),
+  feed('simon-willison', 'Simon Willison', 'https://simonwillison.net/atom/everything/', 'https://simonwillison.net/', 'ai'),
+  feed('latent-space', 'Latent Space', 'https://www.latent.space/feed', 'https://www.latent.space/', 'ai'),
+  feed('interconnects', 'Interconnects', 'https://www.interconnects.ai/feed', 'https://www.interconnects.ai/', 'ai'),
+  feed('ahead-of-ai', 'Ahead of AI (Sebastian Raschka)', 'https://magazine.sebastianraschka.com/feed', 'https://magazine.sebastianraschka.com/', 'ai'),
+  feed('lobsters-ai', 'Lobsters: ai', 'https://lobste.rs/t/ai.rss', 'https://lobste.rs/t/ai', 'ai'),
+]
+
 // Paywalled outlets: their public feeds carry headlines and summaries.
 // WSJ moved feeds to feeds.content.dowjones.io (feeds.a.dj.com is stale since 2025-01).
 const premium: Source[] = [
@@ -239,7 +268,7 @@ const reuters: Source[] = [
   },
 ]
 
-export const sources: Source[] = [...reuters, ...breaking, ...tech, ...geopolitics, ...usPolitics, ...finance, ...premium, ...youtubeChannels]
+export const sources: Source[] = [...reuters, ...breaking, ...tech, ...dev, ...ai, ...geopolitics, ...usPolitics, ...finance, ...premium, ...youtubeChannels]
 
 export const sourceById = new Map(sources.map(s => [s.id, s]))
 

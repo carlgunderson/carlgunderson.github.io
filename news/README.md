@@ -2,7 +2,7 @@
 
 Personal daily current-events reader. One Cloudflare Worker:
 
-- **Cron** (every 15 min) fetches every source in [`shared/sources.ts`](shared/sources.ts), parses RSS/Atom/RDF, dedupes, and stores 7 days of items in **D1**.
+- **Cron** (every 15 min) fetches up to 40 sources per run, longest-waiting first, from in [`shared/sources.ts`](shared/sources.ts), parses RSS/Atom/RDF, dedupes, and stores 7 days of items in **D1**.
 - **API**: `GET /api/items?category=&type=&source=&cursor=&limit=`, `GET /api/sources`, `GET /api/img/<itemId>` (serves the item's feed image same-origin; only URLs stored on items, edge-cached).
 - Images come only from the feed itself (media tags, enclosures, or the first real `<img>` in the item HTML). No article scraping.
 - Fetches use conditional GET (ETag / Last-Modified), so unchanged feeds answer 304.
