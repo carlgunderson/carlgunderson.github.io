@@ -179,6 +179,8 @@ const finance: Source[] = [
   paywalled('economist-finance', 'The Economist: Finance & economics', 'https://www.economist.com/finance-and-economics/rss.xml', 'https://www.economist.com/finance-and-economics', 'finance'),
   paywalled('business-insider', 'Business Insider', 'https://feeds.businessinsider.com/custom/all', 'https://www.businessinsider.com/', 'finance'),
   { ...feed('coindesk', 'CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/', 'https://www.coindesk.com/', 'finance'), everyMinutes: 60 }, // 429s at 15 min
+  // fool.com's public "foolwatch" feed; the apikey value is a fixed public string.
+  feed('motley-fool', 'The Motley Fool', 'https://www.fool.com/a/feeds/foolwatch?format=rss2&id=foolwatch&apikey=foolwatch-feed', 'https://www.fool.com/', 'finance'),
   feed('decrypt', 'Decrypt', 'https://decrypt.co/feed', 'https://decrypt.co/', 'finance'),
   feed('planet-money', 'Planet Money', 'https://feeds.npr.org/510289/podcast.xml', 'https://www.npr.org/podcasts/510289/planet-money', 'finance', 'audio'),
   feed('the-indicator', 'The Indicator', 'https://feeds.npr.org/510325/podcast.xml', 'https://www.npr.org/podcasts/510325/the-indicator-from-planet-money', 'finance', 'audio'),
