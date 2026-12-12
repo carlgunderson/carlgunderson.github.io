@@ -2,7 +2,7 @@ import { isCategory, isItemType, isTopic, sources, sourceById } from '../shared/
 import type { MarketsResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
 import { itemImage, lastIngest, listItems, sourceStates } from './db'
 import { renderRss } from './feed'
-import { ingest } from './ingest'
+import { DAILY_WRITE_BUDGET, ingest, writesToday } from './ingest'
 import { latestMovers, refreshMovers } from './markets'
 import { lastWatchlistFetch, readWatchlist, refreshWatchlist } from './watchlist'
 
@@ -111,6 +111,7 @@ export default {
               itemCount: s?.item_count ?? 0,
             }
           }),
+          writes: { today: await writesToday(env.DB), budget: DAILY_WRITE_BUDGET },
         }
         return json(body)
       }

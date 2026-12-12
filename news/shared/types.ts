@@ -34,6 +34,8 @@ export type SourceStatus = {
 
 export type SourcesResponse = {
   sources: SourceStatus[]
+  // D1 rows written by ingest today (UTC) and the cap where ingest pauses.
+  writes: { today: number; budget: number }
 }
 
 export type MoverNews = {

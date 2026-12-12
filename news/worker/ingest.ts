@@ -58,7 +58,7 @@ export const recentEntries = (entries: ParsedEntry[], now: number, retentionMs: 
 
 const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry[], now: number, retentionMs: number) => {
   const recent = recentEntries(entries, now, retentionMs)
-  if (!recent.length) return
+  if (!recent.length) return 0
   // The WHERE keeps unchanged rows untouched, so a refetch costs no D1 writes.
   const insert = db.prepare(
     `INSERT INTO items (id, source_id, title, link, summary, image, published_at, fetched_at)
@@ -72,11 +72,27 @@ const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry
       return insert.bind(await itemId(source.id, e), source.id, e.title, e.link, e.summary, e.image, published, now)
     }),
   )
-  await db.batch(rows)
+  const results = await db.batch(rows)
+  return results.reduce((n, r) => n + (r.meta.rows_written ?? 0), 0)
 }
+
+// D1's free plan allows 100,000 rows written per day (UTC), counting every
+// index entry. Ingest stops for the day well before that, so markets,
+// watchlist and reads keep working and the account is never locked out.
+export const DAILY_WRITE_BUDGET = 60_000
+const writesKey = (now: number) => `writes:${new Date(now).toISOString().slice(0, 10)}`
+
+export const writesToday = async (db: D1Database, now = Date.now()) =>
+  Number(await db.prepare('SELECT value FROM meta WHERE key = ?').bind(writesKey(now)).first<string>('value') ?? 0)
 
 export const ingest = async (env: Env, now = Date.now()) => {
   const { DB } = env
+  const used = await writesToday(DB, now)
+  if (used >= DAILY_WRITE_BUDGET) {
+    console.log(JSON.stringify({ event: 'ingest-skipped', reason: 'daily D1 write budget reached', used }))
+    return []
+  }
+  let written = 0
   const { results: prevRows } = await DB.prepare(
     'SELECT source_id, etag, last_modified, last_attempt FROM source_state',
   ).all<Validators & { source_id: string; last_attempt: number }>()
@@ -95,33 +111,43 @@ export const ingest = async (env: Env, now = Date.now()) => {
     batch.map(async source => {
       try {
         const { entries, validators } = await fetchSource(source, prev.get(source.id) ?? null)
-        if (entries) await storeEntries(DB, source, entries, now, retentionMs)
-        await DB.prepare(
+        if (entries) written += await storeEntries(DB, source, entries, now, retentionMs)
+        const state = await DB.prepare(
           `INSERT INTO source_state (source_id, last_attempt, last_success, last_error, item_count, etag, last_modified)
            VALUES (?1, ?2, ?2, NULL, COALESCE(?3, 0), ?4, ?5)
            ON CONFLICT (source_id) DO UPDATE SET
              last_attempt = ?2, last_success = ?2, last_error = NULL,
              item_count = COALESCE(?3, item_count), etag = ?4, last_modified = ?5`,
         ).bind(source.id, now, entries?.length ?? null, validators?.etag ?? null, validators?.last_modified ?? null).run()
+        written += state.meta.rows_written ?? 0
         return entries?.length ?? 'not modified'
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
-        await DB.prepare(
+        const state = await DB.prepare(
           `INSERT INTO source_state (source_id, last_attempt, last_error)
            VALUES (?1, ?2, ?3)
            ON CONFLICT (source_id) DO UPDATE SET last_attempt = ?2, last_error = ?3`,
         ).bind(source.id, now, message.slice(0, 500)).run()
+        written += state.meta.rows_written ?? 0
         throw err
       }
     }),
   )
 
-  await DB.batch([
+  const cleanup = await DB.batch([
     DB.prepare('DELETE FROM items WHERE published_at < ?').bind(now - retentionMs),
     DB.prepare(
       `INSERT INTO meta (key, value) VALUES ('last_ingest', ?1)
        ON CONFLICT (key) DO UPDATE SET value = ?1`,
     ).bind(String(now)),
+  ])
+  written += cleanup.reduce((n, r) => n + (r.meta.rows_written ?? 0), 0) + 2
+  await DB.batch([
+    DB.prepare(
+      `INSERT INTO meta (key, value) VALUES (?1, ?2)
+       ON CONFLICT (key) DO UPDATE SET value = CAST(value AS INTEGER) + ?2`,
+    ).bind(writesKey(now), written),
+    DB.prepare("DELETE FROM meta WHERE key LIKE 'writes:%' AND key < ?").bind(writesKey(now - 2 * 86_400_000)),
   ])
 
   const summary = results.map((r, i) => ({
@@ -129,6 +155,6 @@ export const ingest = async (env: Env, now = Date.now()) => {
     ok: r.status === 'fulfilled',
     ...(r.status === 'fulfilled' ? { items: r.value } : { error: String(r.reason) }),
   }))
-  console.log(JSON.stringify({ event: 'ingest', summary }))
+  console.log(JSON.stringify({ event: 'ingest', written, writesToday: used + written, summary }))
   return summary
 }
