@@ -1,6 +1,7 @@
 import { categories, sourceById, topics, type Category } from '../../shared/sources'
 import type { Item } from '../../shared/types'
 import { timeAgo } from '../time'
+import { SourceLogo } from './SourceLogo'
 
 const typeLabel = { video: 'Video', audio: 'Podcast', article: null } as const
 
@@ -38,7 +39,10 @@ export const ItemRow = ({ item, now, tab }: Props) => {
         )}
         <div className="item-body">
           <div className="item-meta">
-            <span className="item-source">{source?.name ?? item.sourceId}</span>
+            <span className="item-source">
+              <SourceLogo id={item.sourceId} />
+              {source?.name ?? item.sourceId}
+            </span>
             {tag && <span className={`tag tag-${item.category}`}>{tag}</span>}
             {item.paywalled && (
               <span className="paywall" title="Paywalled: subscription needed for the full article">

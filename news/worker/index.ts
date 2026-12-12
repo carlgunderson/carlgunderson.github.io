@@ -61,6 +61,39 @@ const proxyImage = async (req: Request, env: Env, ctx: ExecutionContext, id: str
   return res
 }
 
+// Source logos: the site's favicon, looked up server-side by domain through
+// Google's favicon service (DuckDuckGo as fallback) and edge-cached for a
+// week, so the reader stays same-origin. Only configured sources resolve.
+const LOGO_SIZE = 64
+const logoUpstreams = (domain: string) => [
+  `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=${LOGO_SIZE}`,
+  `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`,
+]
+
+const proxyLogo = async (req: Request, ctx: ExecutionContext, sourceId: string) => {
+  const source = sourceById.get(sourceId)
+  if (!source) return new Response('Not found', { status: 404 })
+  const cache = caches.default
+  const hit = await cache.match(req)
+  if (hit) return hit
+  const domain = new URL(source.homepage).hostname.replace(/^www\./, '')
+  for (const target of logoUpstreams(domain)) {
+    const upstream = await fetch(target, { signal: AbortSignal.timeout(8_000) }).catch(() => null)
+    const type = upstream?.headers.get('content-type') ?? ''
+    if (!upstream?.ok || !type.startsWith('image/') || type.includes('svg')) continue
+    const res = new Response(upstream.body, {
+      headers: {
+        'content-type': type,
+        'cache-control': 'public, max-age=604800',
+        'x-content-type-options': 'nosniff',
+      },
+    })
+    ctx.waitUntil(cache.put(req, res.clone()))
+    return res
+  }
+  return new Response('Logo unavailable', { status: 404, headers: { 'cache-control': 'public, max-age=86400' } })
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url)
@@ -68,6 +101,8 @@ export default {
 
     const img = url.pathname.match(/^\/api\/img\/([0-9a-f]{24})$/)
     if (img) return proxyImage(req, env, ctx, img[1])
+    const logo = url.pathname.match(/^\/api\/logo\/([a-z0-9-]{1,64})$/)
+    if (logo) return proxyLogo(req, ctx, logo[1])
 
     switch (url.pathname) {
       case '/api/items': {

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { categories, itemTypes } from '../../shared/sources'
 import { sourcesQuery } from '../api'
 import { timeAgo } from '../time'
+import { SourceLogo } from './SourceLogo'
 
 export const Sources = () => {
   const { data, isPending, isError, error } = useQuery(sourcesQuery)
@@ -15,7 +16,7 @@ export const Sources = () => {
         {data.sources.map(s => (
           <li key={s.id} className="source">
             <div>
-              <Link to="/" search={{ source: s.id }} className="source-name">{s.name}</Link>
+              <Link to="/" search={{ source: s.id }} className="source-name"><SourceLogo id={s.id} />{s.name}</Link>
               <div className="source-meta">
                 {categories[s.category]} · {itemTypes[s.type]}{s.paywalled ? ' · Paywalled' : ''} · <a href={s.homepage} target="_blank" rel="noopener noreferrer">site</a>
               </div>
