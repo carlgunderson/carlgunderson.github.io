@@ -81,16 +81,25 @@ const toTime = (s: string | null) => {
 
 const isHttp = (u: string | null): u is string => !!u && /^https?:\/\//i.test(u)
 
-const firstImage = (n: Node): string | null => {
+// Many feeds embed the lead image in the HTML body instead of media tags.
+const htmlImages = (html: string | null) =>
+  [...(html ?? '').matchAll(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)].map(m => decodeEntities(m[1]))
+
+// Tracking pixels and icons are not worth showing.
+const looksLikePhoto = (u: string) => !/(pixel|spacer|tracking|feedburner|\b1x1\b|gravatar|\.gif(\?|$))/i.test(u)
+
+const firstImage = (n: Node, ...html: (string | null)[]): string | null => {
   const group = (n['media:group'] ?? {}) as Node
   const candidates = [
     ...asArray(group['media:thumbnail'] as Node[]),
     ...asArray(group['media:content'] as Node[]).filter(c => String(c['@medium'] ?? c['@type'] ?? 'image').startsWith('image')),
-    ...asArray(n['media:content'] as Node[]),
+    ...asArray(n['media:content'] as Node[]).filter(c => String(c['@medium'] ?? c['@type'] ?? 'image').startsWith('image')),
     ...asArray(n['media:thumbnail'] as Node[]),
     ...asArray(n.enclosure as Node[]).filter(e => String(e['@type'] ?? '').startsWith('image/')),
   ]
-  const url = candidates.map(c => text(c['@url'])).find(isHttp)
+  const url = [...candidates.map(c => text(c['@url'])), ...html.flatMap(htmlImages)].find(
+    (u): u is string => isHttp(u) && looksLikePhoto(u),
+  )
   return url ?? null
 }
 
@@ -130,7 +139,7 @@ export const parseFeed = (xml: string): ParsedEntry[] => {
         title,
         link,
         summary: cleanText(text(n.description) ?? text(n['itunes:summary']) ?? text(n['content:encoded']), 400),
-        image: firstImage(n),
+        image: firstImage(n, text(n.description), text(n['content:encoded'])),
         publishedAt: toTime(text(n.pubDate) ?? text(n['dc:date']) ?? text(n.published)),
       }]
     })
@@ -148,7 +157,7 @@ export const parseFeed = (xml: string): ParsedEntry[] => {
         text(n.summary) ?? text(n.content) ?? text((n['media:group'] as Node | undefined)?.['media:description']),
         400,
       ),
-      image: firstImage(n),
+      image: firstImage(n, text(n.content), text(n.summary)),
       publishedAt: toTime(text(n.published) ?? text(n.updated)),
     }]
   })

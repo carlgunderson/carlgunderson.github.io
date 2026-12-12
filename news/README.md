@@ -3,7 +3,9 @@
 Personal daily current-events reader. One Cloudflare Worker:
 
 - **Cron** (every 15 min) fetches every source in [`shared/sources.ts`](shared/sources.ts), parses RSS/Atom/RDF, dedupes, and stores 7 days of items in **D1**.
-- **API**: `GET /api/items?category=&type=&source=&cursor=&limit=`, `GET /api/sources`, `GET /api/img?u=` (thumbnail proxy, allowlisted hosts).
+- **API**: `GET /api/items?category=&type=&source=&cursor=&limit=`, `GET /api/sources`, `GET /api/img/<itemId>` (serves the item's feed image same-origin; only URLs stored on items, edge-cached).
+- Images come only from the feed itself (media tags, enclosures, or the first real `<img>` in the item HTML). No article scraping.
+- Fetches use conditional GET (ETag / Last-Modified), so unchanged feeds answer 304.
 - **`/feed.xml`**: combined RSS of the latest 100 items, for any RSS reader.
 - **Reader**: React + TanStack Router + TanStack Query, installable PWA. Same-origin only, no third-party requests, cookies or scripts, strict CSP, so it works in privacy-hardened browsers like Dia.
 
@@ -16,6 +18,7 @@ Add one entry to `shared/sources.ts` and deploy. Helpers:
 ```ts
 feed('id', 'Name', 'https://site/feed.xml', 'https://site/', 'tech')           // article
 feed('id', 'Name', 'https://site/podcast.xml', 'https://site/', 'finance', 'audio')
+paywalled('id', 'Name', 'https://site/feed.xml', 'https://site/', 'finance')    // lock marker in the UI
 youtube('yt-id', 'Channel', 'UCxxxxxxxxxxxxxxxxxxxxxx', 'finance')              // video
 ```
 

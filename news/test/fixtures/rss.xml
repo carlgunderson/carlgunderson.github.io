@@ -13,6 +13,7 @@
     <item>
       <title>No guid item</title>
       <link>https://example.com/b</link>
+      <description><![CDATA[<img src="https://pixel.example.com/1x1.gif"><p>Text</p><img src="https://cdn.example.com/photo.jpg?w=600&amp;h=400" alt="">]]></description>
       <pubDate>not a date</pubDate>
     </item>
     <item>

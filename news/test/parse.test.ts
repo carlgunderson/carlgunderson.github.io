@@ -16,7 +16,13 @@ describe('parseFeed', () => {
       image: 'https://img.example.com/a.jpg',
       publishedAt: Date.parse('2026-12-12T15:00:00Z'),
     })
-    expect(items[1]).toMatchObject({ guid: null, link: 'https://example.com/b', publishedAt: null })
+    expect(items[1]).toMatchObject({
+      guid: null,
+      link: 'https://example.com/b',
+      publishedAt: null,
+      // first real photo in the HTML body, skipping the tracking pixel
+      image: 'https://cdn.example.com/photo.jpg?w=600&h=400',
+    })
   })
 
   it('parses YouTube Atom with media:group thumbnail and description', () => {

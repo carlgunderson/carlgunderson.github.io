@@ -201,6 +201,17 @@ a { color: inherit; }
   font-weight: 600;
   background: var(--chip);
 }
+.paywall {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+}
 .badge-video { color: #c4302b; }
 .badge-audio { color: #7b4bb7; }
 

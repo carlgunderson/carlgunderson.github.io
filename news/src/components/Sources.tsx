@@ -17,7 +17,7 @@ export const Sources = () => {
             <div>
               <Link to="/" search={{ source: s.id }} className="source-name">{s.name}</Link>
               <div className="source-meta">
-                {categories[s.category]} · {itemTypes[s.type]} · <a href={s.homepage} target="_blank" rel="noopener noreferrer">site</a>
+                {categories[s.category]} · {itemTypes[s.type]}{s.paywalled ? ' · Paywalled' : ''} · <a href={s.homepage} target="_blank" rel="noopener noreferrer">site</a>
               </div>
             </div>
             <div className={`source-state ${s.lastError ? 'bad' : s.lastSuccess ? 'ok' : ''}`}>

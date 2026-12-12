@@ -1,6 +1,6 @@
 import { isCategory, isItemType, sources, sourceById } from '../shared/sources'
 import type { SourcesResponse } from '../shared/types'
-import { lastIngest, listItems, sourceStates } from './db'
+import { itemImage, lastIngest, listItems, sourceStates } from './db'
 import { renderRss } from './feed'
 import { ingest } from './ingest'
 
@@ -8,7 +8,6 @@ import { ingest } from './ingest'
 // the next API read kicks off an ingest in the background.
 const STALE_MS = 30 * 60_000
 
-const IMG_HOSTS = ['ytimg.com']
 
 const json = (body: unknown, maxAge = 60) =>
   Response.json(body, { headers: { 'cache-control': `public, max-age=${maxAge}` } })
@@ -18,10 +17,41 @@ const refreshIfStale = async (env: Env, ctx: ExecutionContext) => {
   if (!last || Date.now() - last > STALE_MS) ctx.waitUntil(ingest(env).catch(console.error))
 }
 
+// Item images are fetched by the Worker and served same-origin, so the reader
+// never contacts publisher CDNs. Only URLs already stored on an item can be
+// fetched, so this is not an open proxy. Responses are edge-cached.
+const proxyImage = async (req: Request, env: Env, ctx: ExecutionContext, id: string) => {
+  const cache = caches.default
+  const hit = await cache.match(req)
+  if (hit) return hit
+  const src = await itemImage(env.DB, id)
+  const target = src ? URL.parse(src) : null
+  if (!target || !/^https?:$/.test(target.protocol)) return new Response('Not found', { status: 404 })
+  const upstream = await fetch(target, {
+    headers: { accept: 'image/avif,image/webp,image/*;q=0.8' },
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  const type = upstream?.headers.get('content-type') ?? ''
+  if (!upstream?.ok || !type.startsWith('image/') || type.includes('svg'))
+    return new Response('Image unavailable', { status: 502, headers: { 'cache-control': 'public, max-age=3600' } })
+  const res = new Response(upstream.body, {
+    headers: {
+      'content-type': type,
+      'cache-control': 'public, max-age=604800, immutable',
+      'x-content-type-options': 'nosniff',
+    },
+  })
+  ctx.waitUntil(cache.put(req, res.clone()))
+  return res
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url)
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 })
+
+    const img = url.pathname.match(/^\/api\/img\/([0-9a-f]{24})$/)
+    if (img) return proxyImage(req, env, ctx, img[1])
 
     switch (url.pathname) {
       case '/api/items': {
@@ -45,7 +75,7 @@ export default {
       case '/api/sources': {
         const states = await sourceStates(env.DB)
         const body: SourcesResponse = {
-          sources: sources.map(({ id, name, homepage, type, category }) => {
+          sources: sources.map(({ id, name, homepage, type, category, paywalled }) => {
             const s = states.get(id)
             return {
               id,
@@ -53,6 +83,7 @@ export default {
               homepage,
               type,
               category,
+              paywalled: !!paywalled,
               lastSuccess: s?.last_success ?? null,
               lastError: s?.last_error ?? null,
               itemCount: s?.item_count ?? 0,
@@ -60,23 +91,6 @@ export default {
           }),
         }
         return json(body)
-      }
-
-      // Same-origin proxy for video thumbnails so the reader never makes
-      // third-party requests. Allowlisted hosts only, so it is not an open proxy.
-      case '/api/img': {
-        const target = URL.parse(url.searchParams.get('u') ?? '')
-        if (!target || target.protocol !== 'https:' || !IMG_HOSTS.some(h => target.hostname === h || target.hostname.endsWith(`.${h}`)))
-          return new Response('Bad image url', { status: 400 })
-        const upstream = await fetch(target, { cf: { cacheTtl: 86_400, cacheEverything: true } }).catch(() => null)
-        if (!upstream?.ok || !upstream.headers.get('content-type')?.startsWith('image/'))
-          return new Response('Image unavailable', { status: 502 })
-        return new Response(upstream.body, {
-          headers: {
-            'content-type': upstream.headers.get('content-type')!,
-            'cache-control': 'public, max-age=604800, immutable',
-          },
-        })
       }
 
       case '/feed.xml': {

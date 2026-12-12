@@ -16,6 +16,7 @@ describe('renderRss', () => {
         link: 'https://example.com/?a=1&b=2',
         summary: 'Quote "this"',
         image: null,
+        paywalled: false,
         publishedAt: Date.parse('2026-12-12T12:00:00Z'),
       }],
       'https://news.carlgunderson.com',

@@ -22,7 +22,8 @@ const toItem = (r: Row): Item[] => {
   title: r.title,
   link: r.link,
   summary: r.summary,
-  image: r.image,
+  image: r.image ? `/api/img/${r.id}` : null,
+  paywalled: !!source.paywalled,
   publishedAt: r.published_at,
 }] : []
 }
@@ -72,6 +73,9 @@ export const listItems = async (
     updatedAt: await lastSuccess(db),
   }
 }
+
+export const itemImage = (db: D1Database, id: string) =>
+  db.prepare('SELECT image FROM items WHERE id = ?').bind(id).first<string | null>('image')
 
 export const sourceStates = async (db: D1Database) => {
   const { results } = await db

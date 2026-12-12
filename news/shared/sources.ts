@@ -29,16 +29,22 @@ export type Source = {
   homepage: string
   type: ItemType
   category: Category
+  // Headlines and summaries are free; the full article needs a subscription.
+  paywalled?: boolean
 }
 
-const feed = (id: string, name: string, url: string, homepage: string, category: Category, type: ItemType = 'article'): Source => ({
-  id,
-  name,
-  url,
-  homepage,
-  type,
-  category,
-})
+const feed = (
+  id: string,
+  name: string,
+  url: string,
+  homepage: string,
+  category: Category,
+  type: ItemType = 'article',
+  opts: { paywalled?: boolean } = {},
+): Source => ({ id, name, url, homepage, type, category, ...opts })
+
+const paywalled = (id: string, name: string, url: string, homepage: string, category: Category) =>
+  feed(id, name, url, homepage, category, 'article', { paywalled: true })
 
 
 const youtube = (id: string, name: string, channelId: string, category: Category = 'channels'): Source => ({
@@ -66,7 +72,9 @@ const tech: Source[] = [
   {
     id: 'hacker-news',
     name: 'Hacker News',
-    url: 'https://news.ycombinator.com/rss',
+    // hnrss.org mirrors the front page with points/comments and tolerates
+    // polling; news.ycombinator.com/rss answered HTTP 419 to Workers.
+    url: 'https://hnrss.org/frontpage',
     homepage: 'https://news.ycombinator.com/',
     type: 'article',
     category: 'tech',
@@ -86,6 +94,7 @@ const tech: Source[] = [
     homepage: 'https://www.wired.com/',
     type: 'article',
     category: 'tech',
+    paywalled: true,
   },
   {
     id: 'techcrunch',
@@ -163,8 +172,8 @@ const usPolitics: Source[] = [
 
 // Mix of Carl's examples and Claude's picks, adjust freely.
 const finance: Source[] = [
-  feed('economist-finance', 'The Economist: Finance & economics', 'https://www.economist.com/finance-and-economics/rss.xml', 'https://www.economist.com/finance-and-economics', 'finance'),
-  feed('business-insider', 'Business Insider', 'https://feeds.businessinsider.com/custom/all', 'https://www.businessinsider.com/', 'finance'),
+  paywalled('economist-finance', 'The Economist: Finance & economics', 'https://www.economist.com/finance-and-economics/rss.xml', 'https://www.economist.com/finance-and-economics', 'finance'),
+  paywalled('business-insider', 'Business Insider', 'https://feeds.businessinsider.com/custom/all', 'https://www.businessinsider.com/', 'finance'),
   feed('coindesk', 'CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/', 'https://www.coindesk.com/', 'finance'),
   feed('decrypt', 'Decrypt', 'https://decrypt.co/feed', 'https://decrypt.co/', 'finance'),
   feed('planet-money', 'Planet Money', 'https://feeds.npr.org/510289/podcast.xml', 'https://www.npr.org/podcasts/510289/planet-money', 'finance', 'audio'),
@@ -194,7 +203,21 @@ const breaking: Source[] = [
   },
 ]
 
-export const sources: Source[] = [...breaking, ...tech, ...geopolitics, ...usPolitics, ...finance, ...youtubeChannels]
+// Paywalled outlets: their public feeds carry headlines and summaries.
+// WSJ moved feeds to feeds.content.dowjones.io (feeds.a.dj.com is stale since 2025-01).
+const premium: Source[] = [
+  paywalled('nyt', 'The New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', 'https://www.nytimes.com/', 'breaking'),
+  paywalled('wsj-world', 'WSJ World', 'https://feeds.content.dowjones.io/public/rss/RSSWorldNews', 'https://www.wsj.com/world', 'breaking'),
+  paywalled('washington-post', 'The Washington Post: Politics', 'https://feeds.washingtonpost.com/rss/politics', 'https://www.washingtonpost.com/politics/', 'us-politics'),
+  paywalled('the-atlantic', 'The Atlantic', 'https://www.theatlantic.com/feed/all/', 'https://www.theatlantic.com/', 'us-politics'),
+  paywalled('new-yorker', 'The New Yorker', 'https://www.newyorker.com/feed/news', 'https://www.newyorker.com/news', 'us-politics'),
+  paywalled('foreign-affairs', 'Foreign Affairs', 'https://www.foreignaffairs.com/rss.xml', 'https://www.foreignaffairs.com/', 'geopolitics'),
+  paywalled('wsj-markets', 'WSJ Markets', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain', 'https://www.wsj.com/finance', 'finance'),
+  paywalled('bloomberg-markets', 'Bloomberg Markets', 'https://www.bloomberg.com/feeds/markets/news.rss', 'https://www.bloomberg.com/markets', 'finance'),
+  paywalled('ft', 'Financial Times', 'https://www.ft.com/rss/home', 'https://www.ft.com/', 'finance'),
+]
+
+export const sources: Source[] = [...breaking, ...tech, ...geopolitics, ...usPolitics, ...finance, ...premium, ...youtubeChannels]
 
 export const sourceById = new Map(sources.map(s => [s.id, s]))
 

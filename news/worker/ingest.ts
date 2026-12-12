@@ -12,18 +12,26 @@ export const itemId = async (sourceId: string, e: Pick<ParsedEntry, 'guid' | 'li
   return [...new Uint8Array(hash).slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
-const fetchSource = async (source: Source) => {
-  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS)
+type Validators = { etag: string | null; last_modified: string | null }
+
+// Conditional GET: unchanged feeds answer 304 with no body, which is cheaper
+// for both sides and keeps rate-limited publishers happy.
+const fetchSource = async (source: Source, prev: Validators | null) => {
   const res = await fetch(source.url, {
     headers: {
       'user-agent': USER_AGENT,
       accept: 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5',
+      ...(prev?.etag ? { 'if-none-match': prev.etag } : {}),
+      ...(prev?.last_modified ? { 'if-modified-since': prev.last_modified } : {}),
     },
-    signal,
-    cf: { cacheTtl: 300 },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   })
+  if (res.status === 304) return { entries: null, validators: prev }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return parseFeed(await res.text())
+  return {
+    entries: parseFeed(await res.text()),
+    validators: { etag: res.headers.get('etag'), last_modified: res.headers.get('last-modified') },
+  }
 }
 
 const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry[], now: number) => {
@@ -44,18 +52,23 @@ const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry
 
 export const ingest = async (env: Env, now = Date.now()) => {
   const { DB } = env
+  const { results: prevRows } = await DB.prepare('SELECT source_id, etag, last_modified FROM source_state').all<
+    Validators & { source_id: string }
+  >()
+  const prev = new Map(prevRows.map(r => [r.source_id, r]))
   const results = await Promise.allSettled(
     sources.map(async source => {
       try {
-        const entries = await fetchSource(source)
-        await storeEntries(DB, source, entries, now)
+        const { entries, validators } = await fetchSource(source, prev.get(source.id) ?? null)
+        if (entries) await storeEntries(DB, source, entries, now)
         await DB.prepare(
-          `INSERT INTO source_state (source_id, last_attempt, last_success, last_error, item_count)
-           VALUES (?1, ?2, ?2, NULL, ?3)
+          `INSERT INTO source_state (source_id, last_attempt, last_success, last_error, item_count, etag, last_modified)
+           VALUES (?1, ?2, ?2, NULL, COALESCE(?3, 0), ?4, ?5)
            ON CONFLICT (source_id) DO UPDATE SET
-             last_attempt = ?2, last_success = ?2, last_error = NULL, item_count = ?3`,
-        ).bind(source.id, now, entries.length).run()
-        return entries.length
+             last_attempt = ?2, last_success = ?2, last_error = NULL,
+             item_count = COALESCE(?3, item_count), etag = ?4, last_modified = ?5`,
+        ).bind(source.id, now, entries?.length ?? null, validators?.etag ?? null, validators?.last_modified ?? null).run()
+        return entries?.length ?? 'not modified'
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
         await DB.prepare(
