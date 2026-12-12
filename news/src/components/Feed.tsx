@@ -1,0 +1,124 @@
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { categories, itemTypes, sourceById, type Category, type ItemType } from '../../shared/sources'
+import type { Item } from '../../shared/types'
+import { itemsQuery, justInQuery } from '../api'
+import type { FeedSearch } from '../router'
+import { dayLabel, timeAgo } from '../time'
+import { ItemRow } from './ItemRow'
+
+const JUST_IN_MS = 60 * 60_000
+
+const useNow = (ms = 60_000) => {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms)
+    return () => clearInterval(id)
+  }, [ms])
+  return now
+}
+
+const groupByDay = (items: Item[], now: number) =>
+  items.reduce<{ label: string; items: Item[] }[]>((groups, item) => {
+    const label = dayLabel(item.publishedAt, now)
+    const last = groups.at(-1)
+    last?.label === label ? last.items.push(item) : groups.push({ label, items: [item] })
+    return groups
+  }, [])
+
+const JustIn = ({ now }: { now: number }) => {
+  const { data } = useQuery(justInQuery)
+  const fresh = data?.items.filter(i => now - i.publishedAt < JUST_IN_MS).slice(0, 5) ?? []
+  if (!fresh.length) return null
+  return (
+    <section className="just-in" aria-label="Just in">
+      <h2 className="just-in-title"><span className="pulse" aria-hidden />Just in</h2>
+      <ul>
+        {fresh.map(i => (
+          <li key={i.id}>
+            <a href={i.link} target="_blank" rel="noopener noreferrer">{i.title}</a>
+            <span className="just-in-meta">{sourceById.get(i.sourceId)?.name} · {timeAgo(i.publishedAt, now)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const Tabs = ({ category, type }: FeedSearch) => (
+  <div className="filters">
+    <nav className="tabs" aria-label="Category">
+      <Link to="/" search={{ type }} className={!category ? 'active' : ''}>All</Link>
+      {(Object.entries(categories) as [Category, string][]).map(([key, label]) => (
+        <Link key={key} to="/" search={{ category: key, type }} className={category === key ? 'active' : ''}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+    <nav className="chips" aria-label="Type">
+      <Link to="/" search={{ category }} className={!type ? 'active' : ''}>Everything</Link>
+      {(Object.entries(itemTypes) as [ItemType, string][]).map(([key, label]) => (
+        <Link key={key} to="/" search={{ category, type: key }} className={type === key ? 'active' : ''}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  </div>
+)
+
+export const Feed = (filters: FeedSearch) => {
+  const now = useNow()
+  const q = useInfiniteQuery(itemsQuery(filters))
+  const sentinel = useRef<HTMLDivElement>(null)
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = q
+
+  useEffect(() => {
+    const el = sentinel.current
+    if (!el || !hasNextPage) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && !isFetchingNextPage && fetchNextPage(), {
+      rootMargin: '800px',
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
+  const items = q.data?.pages.flatMap(p => p.items) ?? []
+  const updatedAt = q.data?.pages[0]?.updatedAt
+  const source = filters.source ? sourceById.get(filters.source) : undefined
+
+  return (
+    <main>
+      <Tabs {...filters} />
+      <div className="status-bar">
+        <span>
+          {source ? <>Showing <strong>{source.name}</strong> · <Link to="/" search={{}}>clear</Link> · </> : null}
+          {updatedAt ? `Updated ${timeAgo(updatedAt, now)}` : q.isPending ? 'Loading…' : 'Waiting for first fetch'}
+        </span>
+        <button type="button" className="refresh" onClick={() => q.refetch()} disabled={q.isFetching}>
+          {q.isFetching ? 'Refreshing…' : 'Refresh'}
+        </button>
+      </div>
+
+      {!filters.category && !filters.type && !filters.source && <JustIn now={now} />}
+
+      {q.isError && <p className="notice error">Couldn’t load the feed: {q.error.message}</p>}
+      {q.isSuccess && !items.length && (
+        <p className="notice">Nothing here yet. Sources are fetched every 15 minutes; check back shortly.</p>
+      )}
+
+      {groupByDay(items, now).map(g => (
+        <section key={g.label} className="day">
+          <h2 className="day-label">{g.label}</h2>
+          <ul className="items">
+            {g.items.map(i => <ItemRow key={i.id} item={i} now={now} />)}
+          </ul>
+        </section>
+      ))}
+
+      <div ref={sentinel} className="sentinel">
+        {isFetchingNextPage ? 'Loading more…' : hasNextPage ? null : items.length ? 'That’s everything from the last week.' : null}
+      </div>
+    </main>
+  )
+}
