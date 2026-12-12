@@ -16,6 +16,16 @@ type Validators = { etag: string | null; last_modified: string | null }
 
 // Conditional GET: unchanged feeds answer 304 with no body, which is cheaper
 // for both sides and keeps rate-limited publishers happy.
+// Per-source cleanup: strip a fixed title suffix, and drop summaries that
+// only repeat the headline (Google News descriptions do this).
+export const tidy = (source: Pick<Source, 'titleSuffix'>, e: ParsedEntry): ParsedEntry => {
+  const title = source.titleSuffix && e.title.endsWith(source.titleSuffix)
+    ? e.title.slice(0, -source.titleSuffix.length).trim()
+    : e.title
+  const summary = e.summary && e.summary.toLowerCase().startsWith(title.toLowerCase()) ? null : e.summary
+  return { ...e, title, summary }
+}
+
 const fetchSource = async (source: Source, prev: Validators | null) => {
   const res = await fetch(source.url, {
     headers: {
@@ -29,7 +39,7 @@ const fetchSource = async (source: Source, prev: Validators | null) => {
   if (res.status === 304) return { entries: null, validators: prev }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return {
-    entries: parseFeed(await res.text()),
+    entries: parseFeed(await res.text()).map(e => tidy(source, e)),
     validators: { etag: res.headers.get('etag'), last_modified: res.headers.get('last-modified') },
   }
 }

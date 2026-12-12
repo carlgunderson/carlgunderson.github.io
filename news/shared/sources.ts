@@ -31,6 +31,8 @@ export type Source = {
   category: Category
   // Headlines and summaries are free; the full article needs a subscription.
   paywalled?: boolean
+  // Removed from the end of every title, e.g. ' - Reuters' on Google News feeds.
+  titleSuffix?: string
 }
 
 const feed = (
@@ -217,7 +219,23 @@ const premium: Source[] = [
   paywalled('ft', 'Financial Times', 'https://www.ft.com/rss/home', 'https://www.ft.com/', 'finance'),
 ]
 
-export const sources: Source[] = [...breaking, ...tech, ...geopolitics, ...usPolitics, ...finance, ...premium, ...youtubeChannels]
+// Reuters has had no public RSS since 2020. Google News search feeds limited
+// to reuters.com carry its headlines; links open via news.google.com.
+const googleNews = (query: string) =>
+  `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`
+
+const reuters: Source[] = [
+  {
+    ...feed('reuters-world', 'Reuters World', googleNews('when:24h site:reuters.com/world'), 'https://www.reuters.com/world/', 'breaking'),
+    titleSuffix: ' - Reuters',
+  },
+  {
+    ...feed('reuters-business', 'Reuters Business', googleNews('when:24h site:reuters.com/business'), 'https://www.reuters.com/business/', 'finance'),
+    titleSuffix: ' - Reuters',
+  },
+]
+
+export const sources: Source[] = [...reuters, ...breaking, ...tech, ...geopolitics, ...usPolitics, ...finance, ...premium, ...youtubeChannels]
 
 export const sourceById = new Map(sources.map(s => [s.id, s]))
 

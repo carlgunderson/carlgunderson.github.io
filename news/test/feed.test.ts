@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decodeCursor, encodeCursor } from '../worker/db'
 import { renderRss } from '../worker/feed'
-import { itemId } from '../worker/ingest'
+import { itemId, tidy } from '../worker/ingest'
 import { parseFeed } from '../worker/parse'
 
 describe('renderRss', () => {
@@ -43,5 +43,16 @@ describe('itemId', () => {
     expect(await itemId('s1', { guid: 'g', link: 'https://other' })).toBe(a)
     expect(await itemId('s2', { guid: 'g', link: 'https://x' })).not.toBe(a)
     expect(await itemId('s1', { guid: null, link: 'https://x' })).not.toBe(a)
+  })
+})
+
+describe('tidy', () => {
+  const e = { guid: null, link: 'https://x', image: null, publishedAt: null }
+  it('strips the title suffix and drops summaries that repeat the headline', () => {
+    expect(tidy({ titleSuffix: ' - Reuters' }, { ...e, title: 'Markets fall - Reuters', summary: 'Markets fall Reuters' }))
+      .toMatchObject({ title: 'Markets fall', summary: null })
+  })
+  it('leaves other items alone', () => {
+    expect(tidy({}, { ...e, title: 'A - B', summary: 'Different' })).toMatchObject({ title: 'A - B', summary: 'Different' })
   })
 })
