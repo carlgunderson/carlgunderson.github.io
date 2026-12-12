@@ -413,7 +413,7 @@ const weeklies: Source[] = [
   feed('ngrok-blog', 'ngrok blog', 'https://ngrok.com/blog/rss.xml', 'https://ngrok.com/blog', 'dev'),
   feed('no-mercy-no-malice', 'No Mercy / No Malice', 'https://www.profgalloway.com/feed/', 'https://www.profgalloway.com/', 'finance'),
   feed('prof-g-media', 'Prof G Media', 'https://profgmedia.substack.com/feed', 'https://www.profgmedia.com/', 'finance'),
-  feed('good-news-network', 'Good News Network', 'https://www.goodnewsnetwork.org/feed/', 'https://www.goodnewsnetwork.org/', 'ideas'),
+  feed('good-news-network', 'Good News Network', 'https://www.goodnewsnetwork.org/feed/', 'https://www.goodnewsnetwork.org/', 'world'),
   feed('yung-pueblo', 'Elevate with Yung Pueblo', 'https://yungpueblo.substack.com/feed', 'https://yungpueblo.substack.com/', 'ideas'),
 ].map(weekly)
 
