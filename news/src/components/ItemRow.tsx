@@ -1,4 +1,4 @@
-import { sourceById } from '../../shared/sources'
+import { categories, sourceById, topics, type Category } from '../../shared/sources'
 import type { Item } from '../../shared/types'
 import { timeAgo } from '../time'
 
@@ -10,8 +10,18 @@ const LockIcon = () => (
   </svg>
 )
 
-export const ItemRow = ({ item, now }: { item: Item; now: number }) => {
+// YouTube items show their topic instead; the Video badge already says YouTube.
+const tagFor = (item: Item) => {
+  const topic = sourceById.get(item.sourceId)?.topic
+  return item.category === 'channels' && topic ? topics[topic] : categories[item.category]
+}
+
+type Props = { item: Item; now: number; tab?: Category }
+
+export const ItemRow = ({ item, now, tab }: Props) => {
   const source = sourceById.get(item.sourceId)
+  // Inside a tab every item shares the category, so only YouTube topics add information there.
+  const tag = tab && (tab !== 'channels' || !source?.topic) ? null : tagFor(item)
   return (
     <li className={`item item-${item.type}`}>
       <a className="item-link" href={item.link} target="_blank" rel="noopener noreferrer">
@@ -29,6 +39,7 @@ export const ItemRow = ({ item, now }: { item: Item; now: number }) => {
         <div className="item-body">
           <div className="item-meta">
             <span className="item-source">{source?.name ?? item.sourceId}</span>
+            {tag && <span className={`tag tag-${item.category}`}>{tag}</span>}
             {item.paywalled && (
               <span className="paywall" title="Paywalled: subscription needed for the full article">
                 <LockIcon /> Paywall

@@ -19,7 +19,7 @@ export const categories = {
   world: 'Current events',
   finance: 'Finance',
   channels: 'YouTube',
-  reads: 'Reads',
+  ideas: 'Ideas',
 } as const
 
 export type Category = keyof typeof categories
@@ -199,6 +199,7 @@ const youtubeChannels: Source[] = [
 ]
 
 const tech: Source[] = [
+  { ...feed('xkcd', 'xkcd', 'https://xkcd.com/atom.xml', 'https://xkcd.com/', 'tech'), everyMinutes: 60 },
   {
     id: 'hacker-news',
     name: 'Hacker News',
@@ -412,10 +413,36 @@ const weeklies: Source[] = [
   feed('ngrok-blog', 'ngrok blog', 'https://ngrok.com/blog/rss.xml', 'https://ngrok.com/blog', 'dev'),
   feed('no-mercy-no-malice', 'No Mercy / No Malice', 'https://www.profgalloway.com/feed/', 'https://www.profgalloway.com/', 'finance'),
   feed('prof-g-media', 'Prof G Media', 'https://profgmedia.substack.com/feed', 'https://www.profgmedia.com/', 'finance'),
-  feed('yung-pueblo', 'Elevate with Yung Pueblo', 'https://yungpueblo.substack.com/feed', 'https://yungpueblo.substack.com/', 'reads'),
+  feed('good-news-network', 'Good News Network', 'https://www.goodnewsnetwork.org/feed/', 'https://www.goodnewsnetwork.org/', 'ideas'),
+  feed('yung-pueblo', 'Elevate with Yung Pueblo', 'https://yungpueblo.substack.com/feed', 'https://yungpueblo.substack.com/', 'ideas'),
 ].map(weekly)
 
-export const sources: Source[] = [...reuters, ...breaking, ...tech, ...dev, ...ai, ...geopolitics, ...usPolitics, ...finance, ...premium, ...weeklies, ...youtubeChannels]
+// ---------------------------------------------------------------------------
+// Audio feeds for the podcasts Carl follows on YouTube (matched through
+// Apple's podcast directory). Their YouTube channels are in too, so an
+// episode can appear once as video and once as audio.
+// ---------------------------------------------------------------------------
+const podcast = (id: string, name: string, url: string, homepage: string, category: Category) =>
+  feed(id, name, url, homepage, category, 'audio')
+
+const podcasts: Source[] = [
+  podcast('pod-prof-g', 'The Prof G Pod', 'https://feeds.megaphone.fm/WWO6655869236', 'https://www.profgmedia.com/', 'finance'),
+  podcast('pod-prof-g-markets', 'Prof G Markets', 'https://feeds.megaphone.fm/profgmarkets', 'https://www.profgmedia.com/listen/prof-g-markets', 'finance'),
+  podcast('pod-pivot', 'Pivot', 'https://feeds.megaphone.fm/pivot', 'https://podcasts.voxmedia.com/show/pivot', 'finance'),
+  podcast('pod-diary-of-a-ceo', 'The Diary of a CEO', 'https://rss2.flightcast.com/xmsftuzjjykcmqwolaqn6mdn', 'https://stevenbartlett.com/doac/', 'finance'),
+  podcast('pod-lex-fridman', 'Lex Fridman Podcast', 'https://lexfridman.com/feed/podcast/', 'https://lexfridman.com/podcast/', 'ideas'),
+  podcast('pod-huberman', 'Huberman Lab', 'https://feeds.megaphone.fm/hubermanlab', 'https://www.hubermanlab.com/', 'ideas'),
+  podcast('pod-startalk', 'StarTalk', 'https://feeds.simplecast.com/4T39_jAj', 'https://startalkmedia.com/', 'ideas'),
+  podcast('pod-on-purpose', 'On Purpose with Jay Shetty', 'https://feeds.megaphone.fm/on-purpose', 'https://jayshettypodcast.com/', 'ideas'),
+  podcast('pod-weekly-show', 'The Weekly Show with Jon Stewart', 'https://feeds.megaphone.fm/BVLLC2163264914', 'https://www.youtube.com/@weeklyshowpodcast', 'world'),
+  podcast('pod-majority-report', 'The Majority Report', 'https://majorityfm.libsyn.com/rss', 'https://majority.fm/', 'world'),
+  podcast('pod-breaking-points', 'Breaking Points', 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/e7fd5ae7-7621-4e41-9b85-b0ab0164b634/4c1a5135-4197-47c9-b19b-b0ab0164b667/podcast.rss', 'https://breakingpoints.com/', 'world'),
+  podcast('pod-secular-talk', 'Secular Talk', 'https://rss.buzzsprout.com/2035634.rss', 'https://www.youtube.com/@SecularTalk', 'world'),
+  // Unverified: the directory match is titled "Professor Jiang, No Ads".
+  podcast('pod-predictive-history', 'Predictive History', 'https://anchor.fm/s/1112dd5b8/podcast/rss', 'https://www.youtube.com/@PredictiveHistory', 'world'),
+].map(weekly)
+
+export const sources: Source[] = [...reuters, ...breaking, ...tech, ...dev, ...ai, ...geopolitics, ...usPolitics, ...finance, ...premium, ...weeklies, ...podcasts, ...youtubeChannels]
 
 export const sourceById = new Map(sources.map(s => [s.id, s]))
 

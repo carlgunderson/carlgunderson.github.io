@@ -171,7 +171,7 @@ export const Feed = (filters: FeedSearch) => {
         <section key={g.label} className="day">
           <h2 className="day-label">{g.label}</h2>
           <ul className="items">
-            {g.items.map(i => <ItemRow key={i.id} item={i} now={now} />)}
+            {g.items.map(i => <ItemRow key={i.id} item={i} now={now} tab={filters.category} />)}
           </ul>
         </section>
       ))}
