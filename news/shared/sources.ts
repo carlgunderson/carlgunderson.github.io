@@ -16,10 +16,10 @@ export const categories = {
   tech: 'Tech',
   dev: 'Dev',
   ai: 'AI',
-  geopolitics: 'Geopolitics',
-  'us-politics': 'US politics',
+  world: 'Current events',
   finance: 'Finance',
   channels: 'YouTube',
+  reads: 'Reads',
 } as const
 
 export type Category = keyof typeof categories
@@ -44,10 +44,14 @@ export type Source = {
 export const DEFAULT_EVERY_MINUTES = 15
 
 export const topics = {
-  news: 'News & politics',
+  politics: 'Politics',
+  comedy: 'Comedy',
   tech: 'Tech',
   business: 'Business',
+  science: 'Science & ideas',
+  mind: 'Mind & wellness',
   music: 'Music',
+  sports: 'Sports & travel',
   other: 'Other',
 } as const
 
@@ -85,36 +89,36 @@ const youtube = (id: string, name: string, channelId: string, topic: Topic, cate
 // Move a channel between topics by changing its fourth argument.
 // ---------------------------------------------------------------------------
 const youtubeChannels: Source[] = [
-  youtube('yt-ted', 'TED', 'UCAuUUnT6oDeKwE6v1NGQxug', 'other', 'tech'),
-  // news
-  youtube('yt-the-majority-report-w-sam-seder', 'The Majority Report w/ Sam Seder', 'UC-3jIAlnQmbbVMV6gR7K8aQ', 'news'),
-  youtube('yt-status-coup-news', 'Status Coup News', 'UC0pCsHlEEmCfxllZSlRB2Og', 'news'),
-  youtube('yt-predictive-history', 'Predictive History', 'UC11aHtNnc5bEPLI4jf6mnYg', 'news'),
-  youtube('yt-lastweektonight', 'LastWeekTonight', 'UC3XTzVzaHQEd30rQbuvCtTQ', 'news'),
-  youtube('yt-adam-mockler', 'Adam Mockler', 'UC8DA4o0SyaGfyVaBLbF5EXg', 'news'),
-  youtube('yt-meidastouch', 'MeidasTouch', 'UC9r9HYFxEQOBXSopFS61ZWg', 'news'),
-  youtube('yt-breaking-points', 'Breaking Points', 'UCDRIjKy6eZOvKtOELtTdeUA', 'news'),
-  youtube('yt-senator-bernie-sanders', 'Senator Bernie Sanders', 'UCD_DaKNac0Ta-2PeHuoQ1uA', 'news'),
-  youtube('yt-fern', 'fern', 'UCODHrzPMGbNv67e84WDZhQQ', 'news'),
-  youtube('yt-brian-tyler-cohen', 'Brian Tyler Cohen', 'UCQANb2YPwAtK-IQJrLaaUFw', 'news'),
-  youtube('yt-the-weekly-show-with-jon-stewart', 'The Weekly Show with Jon Stewart', 'UCQlJ7XpBtiMLKNSd4RAJmRQ', 'news'),
-  youtube('yt-i-ve-had-it', "I've Had It", 'UCZ5cvDR2HhVUcdVoTvvQKLw', 'news'),
-  youtube('yt-vice-news', 'VICE News', 'UCZaT_X_mc0BI-djXOlfhqWQ', 'news'),
-  youtube('yt-more-perfect-union', 'More Perfect Union', 'UCehBVAPy-bxmnbNARF-_tvA', 'news'),
-  youtube('yt-secular-talk', 'Secular Talk', 'UCldfgbzNILYZA4dmDt4Cd6A', 'news'),
-  youtube('yt-vice', 'VICE', 'UCn8zNIfYAQNdrFRrr8oibKw', 'news'),
-  youtube('yt-heather-cox-richardson', 'Heather Cox Richardson', 'UCnbKOlm6H9njgmN-Yil90Rg', 'news'),
-  youtube('yt-hasanabi', 'HasanAbi', 'UCtoaZpBnrd0lhycxYJ4MNOQ', 'news'),
-  youtube('yt-the-daily-show', 'The Daily Show', 'UCwWhs_6x42TyRM4Wstoq8HA', 'news'),
-  youtube('yt-democracy-now', 'Democracy Now!', 'UCzuqE7-t13O4NIDYJfakrhw', 'news'),
+  youtube('yt-ted', 'TED', 'UCAuUUnT6oDeKwE6v1NGQxug', 'science', 'tech'),
+  // politics
+  youtube('yt-the-majority-report-w-sam-seder', 'The Majority Report w/ Sam Seder', 'UC-3jIAlnQmbbVMV6gR7K8aQ', 'politics'),
+  youtube('yt-status-coup-news', 'Status Coup News', 'UC0pCsHlEEmCfxllZSlRB2Og', 'politics'),
+  youtube('yt-predictive-history', 'Predictive History', 'UC11aHtNnc5bEPLI4jf6mnYg', 'politics'),
+  youtube('yt-adam-mockler', 'Adam Mockler', 'UC8DA4o0SyaGfyVaBLbF5EXg', 'politics'),
+  youtube('yt-meidastouch', 'MeidasTouch', 'UC9r9HYFxEQOBXSopFS61ZWg', 'politics'),
+  youtube('yt-breaking-points', 'Breaking Points', 'UCDRIjKy6eZOvKtOELtTdeUA', 'politics'),
+  youtube('yt-senator-bernie-sanders', 'Senator Bernie Sanders', 'UCD_DaKNac0Ta-2PeHuoQ1uA', 'politics'),
+  youtube('yt-fern', 'fern', 'UCODHrzPMGbNv67e84WDZhQQ', 'politics'),
+  youtube('yt-brian-tyler-cohen', 'Brian Tyler Cohen', 'UCQANb2YPwAtK-IQJrLaaUFw', 'politics'),
+  youtube('yt-the-weekly-show-with-jon-stewart', 'The Weekly Show with Jon Stewart', 'UCQlJ7XpBtiMLKNSd4RAJmRQ', 'politics'),
+  youtube('yt-i-ve-had-it', "I've Had It", 'UCZ5cvDR2HhVUcdVoTvvQKLw', 'politics'),
+  youtube('yt-vice-news', 'VICE News', 'UCZaT_X_mc0BI-djXOlfhqWQ', 'politics'),
+  youtube('yt-more-perfect-union', 'More Perfect Union', 'UCehBVAPy-bxmnbNARF-_tvA', 'politics'),
+  youtube('yt-secular-talk', 'Secular Talk', 'UCldfgbzNILYZA4dmDt4Cd6A', 'politics'),
+  youtube('yt-vice', 'VICE', 'UCn8zNIfYAQNdrFRrr8oibKw', 'politics'),
+  youtube('yt-heather-cox-richardson', 'Heather Cox Richardson', 'UCnbKOlm6H9njgmN-Yil90Rg', 'politics'),
+  youtube('yt-hasanabi', 'HasanAbi', 'UCtoaZpBnrd0lhycxYJ4MNOQ', 'politics'),
+  youtube('yt-democracy-now', 'Democracy Now!', 'UCzuqE7-t13O4NIDYJfakrhw', 'politics'),
+  // comedy
+  youtube('yt-lastweektonight', 'LastWeekTonight', 'UC3XTzVzaHQEd30rQbuvCtTQ', 'comedy'),
+  youtube('yt-the-daily-show', 'The Daily Show', 'UCwWhs_6x42TyRM4Wstoq8HA', 'comedy'),
+  youtube('yt-saturday-night-live', 'Saturday Night Live', 'UCqFzWxSCi39LnW1JKFR3efg', 'comedy'),
   // tech
   youtube('yt-langchain', 'LangChain', 'UCC-lyoTfSrcJzA1ab3APAgw', 'tech'),
   youtube('yt-orcdev', 'OrcDev', 'UCClMPKqtJ1LbRBCDP948g5Q', 'tech'),
   youtube('yt-apple', 'Apple', 'UCE_M8A5yxnLfW0KghEeajjw', 'tech'),
   youtube('yt-kevin-powell', 'Kevin Powell', 'UCJZv4d5rbIKd4QHMPkcABCw', 'tech'),
   youtube('yt-analytics-mania-google-analytics-and-tag', 'Analytics Mania - Google Analytics & Tag Manager', 'UCOEX0WT2MJZX3ev954syP3A', 'tech'),
-  youtube('yt-sam-aaron', 'Sam Aaron', 'UCQB04t2hxSBVTjxpbIHdI-w', 'tech'),
-  youtube('yt-lex-fridman', 'Lex Fridman', 'UCSHZKyawb77ixDdsGog4iWA', 'tech'),
   youtube('yt-the-browser-company', 'The Browser Company', 'UCT5qXmLacW_a4DE-3EgeOiQ', 'tech'),
   youtube('yt-the-primetime', 'The PrimeTime', 'UCUyeluBRhGPCW4rPe_UvBZQ', 'tech'),
   youtube('yt-openai', 'OpenAI', 'UCXZCJLdBC09xxGZ6gcdrc6A', 'tech'),
@@ -135,7 +139,20 @@ const youtubeChannels: Source[] = [
   youtube('yt-keith-edwards', 'Keith Edwards', 'UCagO3YGMBqDjrWBhw7wKuGA', 'business'),
   youtube('yt-y-combinator', 'Y Combinator', 'UCcefcZRL2oaA_uBNeo5UOWg', 'business'),
   youtube('yt-neil-patel', 'Neil Patel', 'UCl-Zrl0QhF66lu1aGXaTbfw', 'business'),
+  // science
+  youtube('yt-lex-fridman', 'Lex Fridman', 'UCSHZKyawb77ixDdsGog4iWA', 'science'),
+  youtube('yt-andrew-huberman', 'Andrew Huberman', 'UC2D2CMWXMOVWx7giW1n3LIg', 'science'),
+  youtube('yt-yuval-noah-harari', 'Yuval Noah Harari', 'UC2m77KGMIKZCD0Kw35-4shQ', 'science'),
+  youtube('yt-planet-wild', 'Planet Wild', 'UC6QFT2c2MJxID-vxHDeX9XQ', 'science'),
+  youtube('yt-national-geographic', 'National Geographic', 'UCpVm7bg6pXKo1Pr6k5kxG9A', 'science'),
+  youtube('yt-startalk', 'StarTalk', 'UCqoAEDirJPjEUFcF2FklnBA', 'science'),
+  youtube('yt-bob-ross', 'Bob Ross', 'UCxcnsr1R5Ge_fbTu5ajt8DQ', 'other'),
+  // mind
+  youtube('yt-after-skool', 'After Skool', 'UC1KmNKYC1l0stjctkGswl6g', 'mind'),
+  youtube('yt-jay-shetty-podcast', 'Jay Shetty Podcast', 'UCbk_QsfaFZG6PdQeCvaYXJQ', 'mind'),
+  youtube('yt-sadhguru', 'Sadhguru', 'UCcYzLCs3zrQIBVHYA1sK2sw', 'mind'),
   // music
+  youtube('yt-sam-aaron', 'Sam Aaron', 'UCQB04t2hxSBVTjxpbIHdI-w', 'music'),
   youtube('yt-colors', 'COLORS', 'UC2Qw1dzXDBAZPwS7zm37g8g', 'music'),
   youtube('yt-kendrick-lamar', 'Kendrick Lamar', 'UC3lBXcrKFnFAFkfVk5WuKcQ', 'music'),
   youtube('yt-npr-music', 'NPR Music', 'UC4eYXhJI4-7wSWc8UNRwD4A', 'music'),
@@ -165,29 +182,20 @@ const youtubeChannels: Source[] = [
   youtube('yt-zhu', 'ZHU', 'UCuolJRKmlevmTqz-tUV0LCQ', 'music'),
   youtube('yt-close-friends-only', 'Close Friends Only', 'UCxF6MwUgiq0of0-JWhYWByg', 'music'),
   youtube('yt-pretty-lights', 'Pretty Lights', 'UCyNworDpSylZcjRNRWYljCg', 'music'),
+  youtube('yt-burning-man-project', 'Burning Man Project', 'UCfVAyiqfH6gUq5FwzfoP2YA', 'music'),
+  // sports
+  youtube('yt-kurt-caz', 'Kurt Caz', 'UC29vLPlafHcsqZu3L-Rk_pA', 'sports'),
+  youtube('yt-dunkademics-official', 'Dunkademics Official', 'UCJJdLK4NpV4jMuMjOzJKe0A', 'sports'),
+  youtube('yt-faraway-village', 'Faraway Village', 'UCR663pmUEI0fZuwof_UIY-g', 'sports'),
+  youtube('yt-nba', 'NBA', 'UCWJ2lWNubArHWmf3FIHbfcQ', 'sports'),
+  youtube('yt-luna-wolf-sanctuary', 'Luna Wolf Sanctuary', 'UCWdyY1nlmbR19Ix7cjuaNsQ', 'science'),
+  youtube('yt-fearless-and-far', 'Fearless & Far', 'UC_DmOS_FBvO4H27U7X0OtRg', 'sports'),
+  youtube('yt-red-bull', 'Red Bull', 'UCblfuW_4rakIf2h6aqANefA', 'sports'),
+  youtube('yt-gopro', 'GoPro', 'UCqhnX4jA0A5paNd1v-zEysw', 'sports'),
   // other
   youtube('yt-security-down', 'Security down', 'UC14wDioDFIBaBwEsK0KsrxQ', 'other'),
-  youtube('yt-after-skool', 'After Skool', 'UC1KmNKYC1l0stjctkGswl6g', 'other'),
-  youtube('yt-kurt-caz', 'Kurt Caz', 'UC29vLPlafHcsqZu3L-Rk_pA', 'other'),
-  youtube('yt-andrew-huberman', 'Andrew Huberman', 'UC2D2CMWXMOVWx7giW1n3LIg', 'other'),
-  youtube('yt-yuval-noah-harari', 'Yuval Noah Harari', 'UC2m77KGMIKZCD0Kw35-4shQ', 'other'),
-  youtube('yt-planet-wild', 'Planet Wild', 'UC6QFT2c2MJxID-vxHDeX9XQ', 'other'),
-  youtube('yt-dunkademics-official', 'Dunkademics Official', 'UCJJdLK4NpV4jMuMjOzJKe0A', 'other'),
   youtube('yt-blueprint', 'Blueprint', 'UCJqo83iPTdpMNOT-3O-RnKA', 'other'),
-  youtube('yt-faraway-village', 'Faraway Village', 'UCR663pmUEI0fZuwof_UIY-g', 'other'),
-  youtube('yt-nba', 'NBA', 'UCWJ2lWNubArHWmf3FIHbfcQ', 'other'),
-  youtube('yt-luna-wolf-sanctuary', 'Luna Wolf Sanctuary', 'UCWdyY1nlmbR19Ix7cjuaNsQ', 'other'),
-  youtube('yt-fearless-and-far', 'Fearless & Far', 'UC_DmOS_FBvO4H27U7X0OtRg', 'other'),
   youtube('yt-goobie-and-doobie', 'Goobie and Doobie', 'UC_y3QBXWKWan2c5fm4-nfqQ', 'other'),
-  youtube('yt-jay-shetty-podcast', 'Jay Shetty Podcast', 'UCbk_QsfaFZG6PdQeCvaYXJQ', 'other'),
-  youtube('yt-red-bull', 'Red Bull', 'UCblfuW_4rakIf2h6aqANefA', 'other'),
-  youtube('yt-sadhguru', 'Sadhguru', 'UCcYzLCs3zrQIBVHYA1sK2sw', 'other'),
-  youtube('yt-burning-man-project', 'Burning Man Project', 'UCfVAyiqfH6gUq5FwzfoP2YA', 'other'),
-  youtube('yt-national-geographic', 'National Geographic', 'UCpVm7bg6pXKo1Pr6k5kxG9A', 'other'),
-  youtube('yt-saturday-night-live', 'Saturday Night Live', 'UCqFzWxSCi39LnW1JKFR3efg', 'other'),
-  youtube('yt-gopro', 'GoPro', 'UCqhnX4jA0A5paNd1v-zEysw', 'other'),
-  youtube('yt-startalk', 'StarTalk', 'UCqoAEDirJPjEUFcF2FklnBA', 'other'),
-  youtube('yt-bob-ross', 'Bob Ross', 'UCxcnsr1R5Ge_fbTu5ajt8DQ', 'other'),
 ]
 
 const tech: Source[] = [
@@ -244,7 +252,7 @@ const geopolitics: Source[] = [
     url: 'https://responsiblestatecraft.org/feed/',
     homepage: 'https://responsiblestatecraft.org/',
     type: 'article',
-    category: 'geopolitics',
+    category: 'world',
   },
   {
     id: 'war-on-the-rocks',
@@ -252,7 +260,7 @@ const geopolitics: Source[] = [
     url: 'https://warontherocks.com/feed/',
     homepage: 'https://warontherocks.com/',
     type: 'article',
-    category: 'geopolitics',
+    category: 'world',
   },
   {
     id: 'the-diplomat',
@@ -260,7 +268,7 @@ const geopolitics: Source[] = [
     url: 'https://thediplomat.com/feed/',
     homepage: 'https://thediplomat.com/',
     type: 'article',
-    category: 'geopolitics',
+    category: 'world',
   },
 ]
 
@@ -272,7 +280,7 @@ const usPolitics: Source[] = [
     url: 'https://www.propublica.org/feeds/propublica/main',
     homepage: 'https://www.propublica.org/',
     type: 'article',
-    category: 'us-politics',
+    category: 'world',
   },
   {
     id: 'the-intercept',
@@ -280,7 +288,7 @@ const usPolitics: Source[] = [
     url: 'https://theintercept.com/feed/?rss',
     homepage: 'https://theintercept.com/',
     type: 'article',
-    category: 'us-politics',
+    category: 'world',
   },
   {
     id: 'the-dispatch',
@@ -288,7 +296,7 @@ const usPolitics: Source[] = [
     url: 'https://thedispatch.com/feed/',
     homepage: 'https://thedispatch.com/',
     type: 'article',
-    category: 'us-politics',
+    category: 'world',
   },
 ]
 
@@ -359,10 +367,10 @@ const ai: Source[] = [
 const premium: Source[] = [
   paywalled('nyt', 'The New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', 'https://www.nytimes.com/', 'breaking'),
   paywalled('wsj-world', 'WSJ World', 'https://feeds.content.dowjones.io/public/rss/RSSWorldNews', 'https://www.wsj.com/world', 'breaking'),
-  paywalled('washington-post', 'The Washington Post: Politics', 'https://feeds.washingtonpost.com/rss/politics', 'https://www.washingtonpost.com/politics/', 'us-politics'),
-  paywalled('the-atlantic', 'The Atlantic', 'https://www.theatlantic.com/feed/all/', 'https://www.theatlantic.com/', 'us-politics'),
-  paywalled('new-yorker', 'The New Yorker', 'https://www.newyorker.com/feed/news', 'https://www.newyorker.com/news', 'us-politics'),
-  paywalled('foreign-affairs', 'Foreign Affairs', 'https://www.foreignaffairs.com/rss.xml', 'https://www.foreignaffairs.com/', 'geopolitics'),
+  paywalled('washington-post', 'The Washington Post: Politics', 'https://feeds.washingtonpost.com/rss/politics', 'https://www.washingtonpost.com/politics/', 'world'),
+  paywalled('the-atlantic', 'The Atlantic', 'https://www.theatlantic.com/feed/all/', 'https://www.theatlantic.com/', 'world'),
+  paywalled('new-yorker', 'The New Yorker', 'https://www.newyorker.com/feed/news', 'https://www.newyorker.com/news', 'world'),
+  paywalled('foreign-affairs', 'Foreign Affairs', 'https://www.foreignaffairs.com/rss.xml', 'https://www.foreignaffairs.com/', 'world'),
   paywalled('wsj-markets', 'WSJ Markets', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain', 'https://www.wsj.com/finance', 'finance'),
   paywalled('bloomberg-markets', 'Bloomberg Markets', 'https://www.bloomberg.com/feeds/markets/news.rss', 'https://www.bloomberg.com/markets', 'finance'),
   paywalled('ft', 'Financial Times', 'https://www.ft.com/rss/home', 'https://www.ft.com/', 'finance'),
@@ -384,7 +392,30 @@ const reuters: Source[] = [
   },
 ]
 
-export const sources: Source[] = [...reuters, ...breaking, ...tech, ...dev, ...ai, ...geopolitics, ...usPolitics, ...finance, ...premium, ...youtubeChannels]
+// ---------------------------------------------------------------------------
+// Newsletters and blogs from Carl's Gmail "weeklies" label (2026-12-12).
+// Weekly or slower, so hourly checks are plenty.
+// Not available as feeds: Fireship's newsletter, The Rundown by Public, dub.
+// ---------------------------------------------------------------------------
+const weekly = (source: Source): Source => ({ ...source, everyMinutes: 60 })
+
+const weeklies: Source[] = [
+  feed('react-status', 'React Status', 'https://react.statuscode.com/rss', 'https://react.statuscode.com/', 'dev'),
+  feed('css-weekly', 'CSS Weekly', 'https://css-weekly.com/feed/', 'https://css-weekly.com/', 'dev'),
+  feed('josh-comeau', 'Josh W. Comeau', 'https://www.joshwcomeau.com/rss.xml', 'https://www.joshwcomeau.com/', 'dev'),
+  feed('high-growth-engineer', 'High Growth Engineer', 'https://read.highgrowthengineer.com/feed', 'https://read.highgrowthengineer.com/', 'dev'),
+  feed('posthog-build-mode', 'build mode by PostHog', 'https://newsletter.posthog.com/feed', 'https://newsletter.posthog.com/', 'dev'),
+  feed('posthog-blog', 'PostHog blog', 'https://posthog.com/rss.xml', 'https://posthog.com/blog', 'dev'),
+  feed('linear-changelog', 'Linear changelog', 'https://linear.app/rss/changelog.xml', 'https://linear.app/changelog', 'dev'),
+  feed('clerk-changelog', 'Clerk changelog', 'https://clerk.com/changelog/rss.xml', 'https://clerk.com/changelog', 'dev'),
+  feed('vercel-news', 'Vercel', 'https://vercel.com/atom', 'https://vercel.com/blog', 'dev'),
+  feed('ngrok-blog', 'ngrok blog', 'https://ngrok.com/blog/rss.xml', 'https://ngrok.com/blog', 'dev'),
+  feed('no-mercy-no-malice', 'No Mercy / No Malice', 'https://www.profgalloway.com/feed/', 'https://www.profgalloway.com/', 'finance'),
+  feed('prof-g-media', 'Prof G Media', 'https://profgmedia.substack.com/feed', 'https://www.profgmedia.com/', 'finance'),
+  feed('yung-pueblo', 'Elevate with Yung Pueblo', 'https://yungpueblo.substack.com/feed', 'https://yungpueblo.substack.com/', 'reads'),
+].map(weekly)
+
+export const sources: Source[] = [...reuters, ...breaking, ...tech, ...dev, ...ai, ...geopolitics, ...usPolitics, ...finance, ...premium, ...weeklies, ...youtubeChannels]
 
 export const sourceById = new Map(sources.map(s => [s.id, s]))
 
