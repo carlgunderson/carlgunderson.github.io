@@ -20,7 +20,7 @@ const Root = () => (
 
 const rootRoute = createRootRoute({ component: Root })
 
-export type FeedSearch = { category?: Category; type?: ItemType; source?: string; topic?: Topic }
+export type FeedSearch = { category?: Category; type?: ItemType; source?: string; topic?: Topic; q?: string }
 
 const feedRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -29,6 +29,7 @@ const feedRoute = createRoute({
     category: isCategory(s.category) ? s.category : undefined,
     type: isItemType(s.type) ? s.type : undefined,
     source: typeof s.source === 'string' && s.source ? s.source : undefined,
+    q: typeof s.q === 'string' && s.q.trim() ? s.q : undefined,
     // Topics only exist on the YouTube tab.
     topic: s.category === 'channels' && isTopic(s.topic) ? s.topic : undefined,
   }),

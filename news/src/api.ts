@@ -8,7 +8,7 @@ const get = async <T>(path: string): Promise<T> => {
   return res.json() as Promise<T>
 }
 
-export type Filters = { category?: Category; type?: ItemType; source?: string; topic?: Topic }
+export type Filters = { category?: Category; type?: ItemType; source?: string; topic?: Topic; q?: string }
 
 const qs = (params: Record<string, string | undefined>) => {
   const s = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1])).toString()

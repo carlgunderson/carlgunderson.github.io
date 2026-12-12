@@ -47,9 +47,12 @@ export const lastIngest = async (db: D1Database) => {
 export const lastSuccess = (db: D1Database) =>
   db.prepare('SELECT MAX(last_success) AS t FROM source_state').first<number | null>('t')
 
+export const searchWords = (q?: string | null) =>
+  (q ?? '').trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 5)
+
 export const listItems = async (
   db: D1Database,
-  { sourceIds, cursor, limit }: { sourceIds?: string[] | null; cursor?: string | null; limit: number },
+  { sourceIds, cursor, limit, q }: { sourceIds?: string[] | null; cursor?: string | null; limit: number; q?: string | null },
 ): Promise<ItemsResponse> => {
   const where: string[] = []
   const params: (string | number)[] = []
@@ -57,6 +60,13 @@ export const listItems = async (
     if (!sourceIds.length) return { items: [], nextCursor: null, updatedAt: await lastSuccess(db) }
     where.push(`source_id IN (${sourceIds.map(() => '?').join(', ')})`)
     params.push(...sourceIds)
+  }
+  // Plain LIKE over a week of items: no extra index or FTS table, so search
+  // costs D1 reads only, never writes. Every word must match.
+  for (const word of searchWords(q)) {
+    const pattern = `%${word.replace(/[\\%_]/g, m => `\\${m}`)}%`
+    where.push(`(title LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\')`)
+    params.push(pattern, pattern)
   }
   const c = decodeCursor(cursor ?? null)
   if (c) {

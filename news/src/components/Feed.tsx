@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { categories, itemTypes, sourceById, sources, topics, type Category, type ItemType, type Topic } from '../../shared/sources'
 import type { Item } from '../../shared/types'
@@ -86,43 +86,76 @@ const Freshness = ({ updatedAt, pending, fetching, now, onRefresh }: FreshnessPr
 )
 
 // The YouTube tab is all video, so it filters by topic instead of type.
-const TopicChips = ({ topic, source }: FeedSearch) => (
+const TopicChips = ({ topic, source, q }: FeedSearch) => (
   <nav className="chips" aria-label="Topic">
     {source && (
-      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', topic }} className="active source-chip" title="Clear source filter">
+      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', topic, q }} className="active source-chip" title="Clear source filter">
         {sourceById.get(source)?.name ?? source} ✕
       </Link>
     )}
-    <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', source }} className={!topic ? 'active' : ''}>All channels</Link>
+    <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', source, q }} className={!topic ? 'active' : ''}>All channels</Link>
     {(Object.entries(topics) as [Topic, string][]).map(([key, label]) => (
-      <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', topic: key, source }} className={topic === key ? 'active' : ''}>
+      <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', topic: key, source, q }} className={topic === key ? 'active' : ''}>
         {label}
       </Link>
     ))}
   </nav>
 )
 
-const Tabs = ({ category, type, source, topic, freshness }: FeedSearch & { freshness: FreshnessProps }) => (
+const SEARCH_DEBOUNCE_MS = 250
+
+// Searches within the current tab and filters; the URL keeps the query.
+const SearchBox = ({ q }: { q?: string }) => {
+  const navigate = useNavigate({ from: '/' })
+  const [value, setValue] = useState(q ?? '')
+  useEffect(() => setValue(q ?? ''), [q])
+  useEffect(() => {
+    if (value.trim() === (q ?? '')) return
+    const id = setTimeout(
+      () => navigate({ search: prev => ({ ...prev, q: value.trim() || undefined }), replace: true }),
+      SEARCH_DEBOUNCE_MS,
+    )
+    return () => clearTimeout(id)
+  }, [value, q, navigate])
+  return (
+    <form className="search" role="search" onSubmit={e => e.preventDefault()}>
+      <input
+        type="search"
+        value={value}
+        onChange={e => setValue(e.target.value)}
+        onKeyDown={e => e.key === 'Escape' && setValue('')}
+        placeholder="Search the last week"
+        aria-label="Search"
+        enterKeyHint="search"
+        autoComplete="off"
+        spellCheck={false}
+      />
+    </form>
+  )
+}
+
+const Tabs = ({ category, type, source, topic, q, freshness }: FeedSearch & { freshness: FreshnessProps }) => (
   <div className="filters">
+    <SearchBox q={q} />
     <nav className="tabs" aria-label="Category">
-      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ type }} className={!category ? 'active' : ''}>All</Link>
+      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ type, q }} className={!category ? 'active' : ''}>All</Link>
       {(Object.entries(categories) as [Category, string][]).filter(([key]) => usedCategories.has(key)).map(([key, label]) => (
-        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: key, type }} className={category === key ? 'active' : ''}>
+        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: key, type, q }} className={category === key ? 'active' : ''}>
           {label}
         </Link>
       ))}
     </nav>
     <div className="filters-row">
-    {category === 'channels' ? <TopicChips topic={topic} source={source} /> : (
+    {category === 'channels' ? <TopicChips topic={topic} source={source} q={q} /> : (
     <nav className="chips" aria-label="Type">
       {source && (
-        <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type }} className="active source-chip" title="Clear source filter">
+        <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type, q }} className="active source-chip" title="Clear source filter">
           {sourceById.get(source)?.name ?? source} ✕
         </Link>
       )}
-      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, source }} className={!type ? 'active' : ''}>Everything</Link>
+      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, source, q }} className={!type ? 'active' : ''}>Everything</Link>
       {(Object.entries(itemTypes) as [ItemType, string][]).map(([key, label]) => (
-        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type: key, source }} className={type === key ? 'active' : ''}>
+        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type: key, source, q }} className={type === key ? 'active' : ''}>
           {label}
         </Link>
       ))}
@@ -159,11 +192,14 @@ export const Feed = (filters: FeedSearch) => {
         freshness={{ updatedAt, pending: q.isPending, fetching: q.isFetching, now, onRefresh: () => q.refetch() }}
       />
 
-      {!filters.category && !filters.type && !filters.source && <JustIn now={now} />}
-      {filters.category === 'finance' && !filters.type && !filters.source && <Markets now={now} />}
+      {!filters.category && !filters.type && !filters.source && !filters.q && <JustIn now={now} />}
+      {filters.category === 'finance' && !filters.type && !filters.source && !filters.q && <Markets now={now} />}
 
       {q.isError && <p className="notice error">Couldn’t load the feed: {q.error.message}</p>}
-      {q.isSuccess && !items.length && (
+      {q.isSuccess && !items.length && filters.q && (
+        <p className="notice">No matches for “{filters.q}” in the last week.</p>
+      )}
+      {q.isSuccess && !items.length && !filters.q && (
         <p className="notice">Nothing here yet. Sources are fetched every 15 minutes (YouTube hourly); check back shortly.</p>
       )}
 

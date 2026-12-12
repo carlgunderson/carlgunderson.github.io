@@ -91,7 +91,7 @@ export default {
               .map(s => s.id)
           : null
         const limit = Math.min(Math.max(Number(q.get('limit')) || 50, 1), 100)
-        return json(await listItems(env.DB, { sourceIds, cursor: q.get('cursor'), limit }))
+        return json(await listItems(env.DB, { sourceIds, cursor: q.get('cursor'), limit, q: q.get('q') }))
       }
 
       case '/api/sources': {
