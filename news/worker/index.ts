@@ -1,4 +1,4 @@
-import { isCategory, isItemType, sources, sourceById } from '../shared/sources'
+import { isCategory, isItemType, isTopic, sources, sourceById } from '../shared/sources'
 import type { MarketsResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
 import { itemImage, lastIngest, listItems, sourceStates } from './db'
 import { renderRss } from './feed'
@@ -76,12 +76,18 @@ export default {
         const source = q.get('source')
         const category = q.get('category')
         const type = q.get('type')
+        const topic = q.get('topic')
         if (source && !sourceById.has(source)) return json({ error: 'unknown source' }, 0)
         if (category && !isCategory(category)) return json({ error: 'unknown category' }, 0)
         if (type && !isItemType(type)) return json({ error: 'unknown type' }, 0)
-        const sourceIds = source || category || type
+        if (topic && !isTopic(topic)) return json({ error: 'unknown topic' }, 0)
+        const sourceIds = source || category || type || topic
           ? sources
-              .filter(s => (!source || s.id === source) && (!category || s.category === category) && (!type || s.type === type))
+              .filter(s =>
+                (!source || s.id === source) &&
+                (!category || s.category === category) &&
+                (!type || s.type === type) &&
+                (!topic || s.topic === topic))
               .map(s => s.id)
           : null
         const limit = Math.min(Math.max(Number(q.get('limit')) || 50, 1), 100)

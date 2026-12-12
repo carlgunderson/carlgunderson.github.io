@@ -35,9 +35,23 @@ export type Source = {
   paywalled?: boolean
   // Removed from the end of every title, e.g. ' - Reuters' on Google News feeds.
   titleSuffix?: string
-  // Fetch at most this often. Default: every cron run (15 minutes).
+  // Fetch at most this often. Default: DEFAULT_EVERY_MINUTES.
   everyMinutes?: number
+  // Sub-filter within the YouTube tab.
+  topic?: Topic
 }
+
+export const DEFAULT_EVERY_MINUTES = 15
+
+export const topics = {
+  news: 'News & politics',
+  tech: 'Tech',
+  business: 'Business',
+  music: 'Music',
+  other: 'Other',
+} as const
+
+export type Topic = keyof typeof topics
 
 const feed = (
   id: string,
@@ -53,25 +67,127 @@ const paywalled = (id: string, name: string, url: string, homepage: string, cate
   feed(id, name, url, homepage, category, 'article', { paywalled: true })
 
 
-const youtube = (id: string, name: string, channelId: string, category: Category = 'channels'): Source => ({
+// YouTube posts a few times a week per channel; hourly is plenty.
+const youtube = (id: string, name: string, channelId: string, topic: Topic, category: Category = 'channels'): Source => ({
   id,
   name,
   url: `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
   homepage: `https://www.youtube.com/channel/${channelId}`,
   type: 'video',
   category,
+  topic,
+  everyMinutes: 60,
 })
 
 // ---------------------------------------------------------------------------
-// YouTube channels you follow. TODO(Carl): add yours.
-// Channel ID = the "UC..." string. Find it on the channel page via
-// Share > Copy channel ID, or in the page source as "channelId".
+// YouTube channels Carl follows (Google Takeout subscriptions.csv, 2026-12-12).
+// Channel ID = the "UC..." string: Share > Copy channel ID on the channel page.
+// Move a channel between topics by changing its fourth argument.
 // ---------------------------------------------------------------------------
 const youtubeChannels: Source[] = [
-  youtube('yt-ted', 'TED', 'UCAuUUnT6oDeKwE6v1NGQxug', 'tech'),
-  // youtube('yt-example', 'Channel name', 'UCxxxxxxxxxxxxxxxxxxxxxx'),
-  // Finance channels go here too, with category 'finance':
-  // youtube('yt-example-fin', 'Channel name', 'UCxxxxxxxxxxxxxxxxxxxxxx', 'finance'),
+  youtube('yt-ted', 'TED', 'UCAuUUnT6oDeKwE6v1NGQxug', 'other', 'tech'),
+  // news
+  youtube('yt-the-majority-report-w-sam-seder', 'The Majority Report w/ Sam Seder', 'UC-3jIAlnQmbbVMV6gR7K8aQ', 'news'),
+  youtube('yt-status-coup-news', 'Status Coup News', 'UC0pCsHlEEmCfxllZSlRB2Og', 'news'),
+  youtube('yt-predictive-history', 'Predictive History', 'UC11aHtNnc5bEPLI4jf6mnYg', 'news'),
+  youtube('yt-lastweektonight', 'LastWeekTonight', 'UC3XTzVzaHQEd30rQbuvCtTQ', 'news'),
+  youtube('yt-adam-mockler', 'Adam Mockler', 'UC8DA4o0SyaGfyVaBLbF5EXg', 'news'),
+  youtube('yt-meidastouch', 'MeidasTouch', 'UC9r9HYFxEQOBXSopFS61ZWg', 'news'),
+  youtube('yt-breaking-points', 'Breaking Points', 'UCDRIjKy6eZOvKtOELtTdeUA', 'news'),
+  youtube('yt-senator-bernie-sanders', 'Senator Bernie Sanders', 'UCD_DaKNac0Ta-2PeHuoQ1uA', 'news'),
+  youtube('yt-fern', 'fern', 'UCODHrzPMGbNv67e84WDZhQQ', 'news'),
+  youtube('yt-brian-tyler-cohen', 'Brian Tyler Cohen', 'UCQANb2YPwAtK-IQJrLaaUFw', 'news'),
+  youtube('yt-the-weekly-show-with-jon-stewart', 'The Weekly Show with Jon Stewart', 'UCQlJ7XpBtiMLKNSd4RAJmRQ', 'news'),
+  youtube('yt-i-ve-had-it', "I've Had It", 'UCZ5cvDR2HhVUcdVoTvvQKLw', 'news'),
+  youtube('yt-vice-news', 'VICE News', 'UCZaT_X_mc0BI-djXOlfhqWQ', 'news'),
+  youtube('yt-more-perfect-union', 'More Perfect Union', 'UCehBVAPy-bxmnbNARF-_tvA', 'news'),
+  youtube('yt-secular-talk', 'Secular Talk', 'UCldfgbzNILYZA4dmDt4Cd6A', 'news'),
+  youtube('yt-vice', 'VICE', 'UCn8zNIfYAQNdrFRrr8oibKw', 'news'),
+  youtube('yt-heather-cox-richardson', 'Heather Cox Richardson', 'UCnbKOlm6H9njgmN-Yil90Rg', 'news'),
+  youtube('yt-hasanabi', 'HasanAbi', 'UCtoaZpBnrd0lhycxYJ4MNOQ', 'news'),
+  youtube('yt-the-daily-show', 'The Daily Show', 'UCwWhs_6x42TyRM4Wstoq8HA', 'news'),
+  youtube('yt-democracy-now', 'Democracy Now!', 'UCzuqE7-t13O4NIDYJfakrhw', 'news'),
+  // tech
+  youtube('yt-langchain', 'LangChain', 'UCC-lyoTfSrcJzA1ab3APAgw', 'tech'),
+  youtube('yt-orcdev', 'OrcDev', 'UCClMPKqtJ1LbRBCDP948g5Q', 'tech'),
+  youtube('yt-apple', 'Apple', 'UCE_M8A5yxnLfW0KghEeajjw', 'tech'),
+  youtube('yt-kevin-powell', 'Kevin Powell', 'UCJZv4d5rbIKd4QHMPkcABCw', 'tech'),
+  youtube('yt-analytics-mania-google-analytics-and-tag', 'Analytics Mania - Google Analytics & Tag Manager', 'UCOEX0WT2MJZX3ev954syP3A', 'tech'),
+  youtube('yt-sam-aaron', 'Sam Aaron', 'UCQB04t2hxSBVTjxpbIHdI-w', 'tech'),
+  youtube('yt-lex-fridman', 'Lex Fridman', 'UCSHZKyawb77ixDdsGog4iWA', 'tech'),
+  youtube('yt-the-browser-company', 'The Browser Company', 'UCT5qXmLacW_a4DE-3EgeOiQ', 'tech'),
+  youtube('yt-the-primetime', 'The PrimeTime', 'UCUyeluBRhGPCW4rPe_UvBZQ', 'tech'),
+  youtube('yt-openai', 'OpenAI', 'UCXZCJLdBC09xxGZ6gcdrc6A', 'tech'),
+  youtube('yt-google-for-developers', 'Google for Developers', 'UC_x5XG1OV2P6uZZ5FSM9Ttw', 'tech'),
+  youtube('yt-theo-t3-gg', 'Theo - t3.gg', 'UCbRP3c757lWg9M-U7TyEkXA', 'tech'),
+  youtube('yt-chrome-for-developers', 'Chrome for Developers', 'UCnUYZLuoy1rq1aVMwx4aTzw', 'tech'),
+  youtube('yt-fireship', 'Fireship', 'UCsBjURrPoezykLs9EqgamOA', 'tech'),
+  youtube('yt-syntax', 'Syntax', 'UCyU5wkjgQYGRB0hIHMwm2Sg', 'tech'),
+  youtube('yt-jsconf', 'JSConf', 'UCzoVCacndDCfGDf41P-z0iA', 'tech'),
+  // business
+  youtube('yt-the-prof-g-pod-scott-galloway', 'The Prof G Pod – Scott Galloway', 'UC1E1SVcVyU3ntWMSQEp38Yw', 'business'),
+  youtube('yt-garys-economics', 'Garys Economics', 'UC5Ghe5TBQGYIOANuiNW4hDQ', 'business'),
+  youtube('yt-pivot-with-kara-swisher-and-scott-gallow', 'Pivot with Kara Swisher and Scott Galloway', 'UCBHGZpDF2fsqPIPi0pNyuTg', 'business'),
+  youtube('yt-the-diary-of-a-ceo', 'The Diary Of A CEO', 'UCGq-a57w-aPwyi3pW7XLiHw', 'business'),
+  youtube('yt-bloomberg-television', 'Bloomberg Television', 'UCIALMKvObZNtJ6AmdCLP7Lg', 'business'),
+  youtube('yt-the-wall-street-journal', 'The Wall Street Journal', 'UCK7tptUDHh-RYDsdxO1-5QQ', 'business'),
+  youtube('yt-bloomberg-originals', 'Bloomberg Originals', 'UCUMZ7gohGI9HcU9VNsr2FJQ', 'business'),
+  youtube('yt-keith-edwards', 'Keith Edwards', 'UCagO3YGMBqDjrWBhw7wKuGA', 'business'),
+  youtube('yt-y-combinator', 'Y Combinator', 'UCcefcZRL2oaA_uBNeo5UOWg', 'business'),
+  youtube('yt-neil-patel', 'Neil Patel', 'UCl-Zrl0QhF66lu1aGXaTbfw', 'business'),
+  // music
+  youtube('yt-colors', 'COLORS', 'UC2Qw1dzXDBAZPwS7zm37g8g', 'music'),
+  youtube('yt-kendrick-lamar', 'Kendrick Lamar', 'UC3lBXcrKFnFAFkfVk5WuKcQ', 'music'),
+  youtube('yt-npr-music', 'NPR Music', 'UC4eYXhJI4-7wSWc8UNRwD4A', 'music'),
+  youtube('yt-lil-dicky', 'Lil Dicky', 'UC8rVJyj4zE0S9-sccMLifIA', 'music'),
+  youtube('yt-mayanwarrior', 'MayanWarrior', 'UCApQT8Gkxq7RgXaKVj5eveg', 'music'),
+  youtube('yt-do-lab', 'Do LaB', 'UCBHxbQ34Z_aa1m6DtDEfTAQ', 'music'),
+  youtube('yt-justinguitar', 'JustinGuitar', 'UCBNkm8o5LiEVLxO8w0p2sfQ', 'music'),
+  youtube('yt-coachella', 'Coachella', 'UCHF66aWLOxBW4l6VkSrS3cQ', 'music'),
+  youtube('yt-anyma', 'Anyma', 'UCHXy48aYSYeRaBuMOedwxAQ', 'music'),
+  youtube('yt-the-black-keys', 'The Black Keys', 'UCJL3h2-wEOB6EigQOBZ3ryg', 'music'),
+  youtube('yt-diplo', 'Diplo', 'UCKp7UVaoVuiW1qtyPLPVFMQ', 'music'),
+  youtube('yt-cercle', 'Cercle', 'UCPKT_csvP72boVX0XrMtagQ', 'music'),
+  youtube('yt-da-moda-jaka', 'Da Moda Jaka', 'UCRB041sRYqOiMieBjr1sEoA', 'music'),
+  youtube('yt-joyner-lucas', 'Joyner Lucas', 'UCUebubwSuTHfHjWJI4gCS9A', 'music'),
+  youtube('yt-odesza', 'ODESZA', 'UCW935N0msb0eDy4zQmxTwQg', 'music'),
+  youtube('yt-tycho', 'Tycho', 'UCWzGCSf-1fluXYvVOuh-aVA', 'music'),
+  youtube('yt-flume', 'Flume', 'UCXAhoI7XO2kafTMjocm0jCg', 'music'),
+  youtube('yt-malte-marten', 'Malte Marten', 'UCXs4k986CY3jHkJ8XfOataQ', 'music'),
+  youtube('yt-keinemusik', 'keinemusik', 'UCYzx8QoAiRb69fEgyBInAug', 'music'),
+  youtube('yt-skrillex', 'Skrillex', 'UC_TVqp_SyG6j5hG-xVRy95A', 'music'),
+  youtube('yt-iniko', 'Iniko', 'UCdSPZH0aSr9VDItsFHJZAlA', 'music'),
+  youtube('yt-chris-luno', 'Chris Luno', 'UCjNpCOBtNDyk7kcs-wrX_dg', 'music'),
+  youtube('yt-griz', 'GRiZ', 'UCkEsnx-qZuVMwRJrH-GXmVg', 'music'),
+  youtube('yt-alina-baraz', 'Alina Baraz', 'UCoRvM0gtxkoQw489UoHEiNQ', 'music'),
+  youtube('yt-this-never-happened', 'This Never Happened', 'UCozj7uHtfr48i6yX6vkJzsA', 'music'),
+  youtube('yt-tomorrowland', 'Tomorrowland', 'UCsN8M73DMWa8SPp5o_0IAQQ', 'music'),
+  youtube('yt-zhu', 'ZHU', 'UCuolJRKmlevmTqz-tUV0LCQ', 'music'),
+  youtube('yt-close-friends-only', 'Close Friends Only', 'UCxF6MwUgiq0of0-JWhYWByg', 'music'),
+  youtube('yt-pretty-lights', 'Pretty Lights', 'UCyNworDpSylZcjRNRWYljCg', 'music'),
+  // other
+  youtube('yt-security-down', 'Security down', 'UC14wDioDFIBaBwEsK0KsrxQ', 'other'),
+  youtube('yt-after-skool', 'After Skool', 'UC1KmNKYC1l0stjctkGswl6g', 'other'),
+  youtube('yt-kurt-caz', 'Kurt Caz', 'UC29vLPlafHcsqZu3L-Rk_pA', 'other'),
+  youtube('yt-andrew-huberman', 'Andrew Huberman', 'UC2D2CMWXMOVWx7giW1n3LIg', 'other'),
+  youtube('yt-yuval-noah-harari', 'Yuval Noah Harari', 'UC2m77KGMIKZCD0Kw35-4shQ', 'other'),
+  youtube('yt-planet-wild', 'Planet Wild', 'UC6QFT2c2MJxID-vxHDeX9XQ', 'other'),
+  youtube('yt-dunkademics-official', 'Dunkademics Official', 'UCJJdLK4NpV4jMuMjOzJKe0A', 'other'),
+  youtube('yt-blueprint', 'Blueprint', 'UCJqo83iPTdpMNOT-3O-RnKA', 'other'),
+  youtube('yt-faraway-village', 'Faraway Village', 'UCR663pmUEI0fZuwof_UIY-g', 'other'),
+  youtube('yt-nba', 'NBA', 'UCWJ2lWNubArHWmf3FIHbfcQ', 'other'),
+  youtube('yt-luna-wolf-sanctuary', 'Luna Wolf Sanctuary', 'UCWdyY1nlmbR19Ix7cjuaNsQ', 'other'),
+  youtube('yt-fearless-and-far', 'Fearless & Far', 'UC_DmOS_FBvO4H27U7X0OtRg', 'other'),
+  youtube('yt-goobie-and-doobie', 'Goobie and Doobie', 'UC_y3QBXWKWan2c5fm4-nfqQ', 'other'),
+  youtube('yt-jay-shetty-podcast', 'Jay Shetty Podcast', 'UCbk_QsfaFZG6PdQeCvaYXJQ', 'other'),
+  youtube('yt-red-bull', 'Red Bull', 'UCblfuW_4rakIf2h6aqANefA', 'other'),
+  youtube('yt-sadhguru', 'Sadhguru', 'UCcYzLCs3zrQIBVHYA1sK2sw', 'other'),
+  youtube('yt-burning-man-project', 'Burning Man Project', 'UCfVAyiqfH6gUq5FwzfoP2YA', 'other'),
+  youtube('yt-national-geographic', 'National Geographic', 'UCpVm7bg6pXKo1Pr6k5kxG9A', 'other'),
+  youtube('yt-saturday-night-live', 'Saturday Night Live', 'UCqFzWxSCi39LnW1JKFR3efg', 'other'),
+  youtube('yt-gopro', 'GoPro', 'UCqhnX4jA0A5paNd1v-zEysw', 'other'),
+  youtube('yt-startalk', 'StarTalk', 'UCqoAEDirJPjEUFcF2FklnBA', 'other'),
+  youtube('yt-bob-ross', 'Bob Ross', 'UCxcnsr1R5Ge_fbTu5ajt8DQ', 'other'),
 ]
 
 const tech: Source[] = [
@@ -273,4 +389,5 @@ export const sources: Source[] = [...reuters, ...breaking, ...tech, ...dev, ...a
 export const sourceById = new Map(sources.map(s => [s.id, s]))
 
 export const isCategory = (v: unknown): v is Category => typeof v === 'string' && Object.hasOwn(categories, v)
+export const isTopic = (v: unknown): v is Topic => typeof v === 'string' && Object.hasOwn(topics, v)
 export const isItemType = (v: unknown): v is ItemType => typeof v === 'string' && Object.hasOwn(itemTypes, v)

@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import { categories, itemTypes, sourceById, sources, type Category, type ItemType } from '../../shared/sources'
+import { categories, itemTypes, sourceById, sources, topics, type Category, type ItemType, type Topic } from '../../shared/sources'
 import type { Item } from '../../shared/types'
 import { itemsQuery, justInQuery } from '../api'
 import type { FeedSearch } from '../router'
@@ -85,7 +85,24 @@ const Freshness = ({ updatedAt, pending, fetching, now, onRefresh }: FreshnessPr
   </div>
 )
 
-const Tabs = ({ category, type, source, freshness }: FeedSearch & { freshness: FreshnessProps }) => (
+// The YouTube tab is all video, so it filters by topic instead of type.
+const TopicChips = ({ topic, source }: FeedSearch) => (
+  <nav className="chips" aria-label="Topic">
+    {source && (
+      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', topic }} className="active source-chip" title="Clear source filter">
+        {sourceById.get(source)?.name ?? source} ✕
+      </Link>
+    )}
+    <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', source }} className={!topic ? 'active' : ''}>All channels</Link>
+    {(Object.entries(topics) as [Topic, string][]).map(([key, label]) => (
+      <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: 'channels', topic: key, source }} className={topic === key ? 'active' : ''}>
+        {label}
+      </Link>
+    ))}
+  </nav>
+)
+
+const Tabs = ({ category, type, source, topic, freshness }: FeedSearch & { freshness: FreshnessProps }) => (
   <div className="filters">
     <nav className="tabs" aria-label="Category">
       <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ type }} className={!category ? 'active' : ''}>All</Link>
@@ -96,6 +113,7 @@ const Tabs = ({ category, type, source, freshness }: FeedSearch & { freshness: F
       ))}
     </nav>
     <div className="filters-row">
+    {category === 'channels' ? <TopicChips topic={topic} source={source} /> : (
     <nav className="chips" aria-label="Type">
       {source && (
         <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type }} className="active source-chip" title="Clear source filter">
@@ -109,6 +127,7 @@ const Tabs = ({ category, type, source, freshness }: FeedSearch & { freshness: F
         </Link>
       ))}
     </nav>
+    )}
     <Freshness {...freshness} />
     </div>
   </div>
@@ -145,7 +164,7 @@ export const Feed = (filters: FeedSearch) => {
 
       {q.isError && <p className="notice error">Couldn’t load the feed: {q.error.message}</p>}
       {q.isSuccess && !items.length && (
-        <p className="notice">Nothing here yet. Sources are fetched every 15 minutes; check back shortly.</p>
+        <p className="notice">Nothing here yet. Sources are fetched every 15 minutes (YouTube hourly); check back shortly.</p>
       )}
 
       {groupByDay(items, now).map(g => (

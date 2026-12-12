@@ -15,7 +15,7 @@
   // Fetch sources every 15 minutes (free plan allows down to 1 minute),
   // the watchlist every 15 minutes offset by 5, and stock movers once after
   // the US close on weekdays (22:15 UTC).
-  "triggers": { "crons": ["*/15 * * * *", "5-59/15 * * * *", "15 22 * * 1-5"] },
+  "triggers": { "crons": ["*/5 * * * *", "5-59/15 * * * *", "15 22 * * 1-5"] },
 
   "d1_databases": [
     {

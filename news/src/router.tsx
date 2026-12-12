@@ -1,5 +1,5 @@
 import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
-import { isCategory, isItemType, type Category, type ItemType } from '../shared/sources'
+import { isCategory, isItemType, isTopic, type Category, type ItemType, type Topic } from '../shared/sources'
 import { Feed } from './components/Feed'
 import { Sources } from './components/Sources'
 import { Watchlist } from './components/Watchlist'
@@ -20,7 +20,7 @@ const Root = () => (
 
 const rootRoute = createRootRoute({ component: Root })
 
-export type FeedSearch = { category?: Category; type?: ItemType; source?: string }
+export type FeedSearch = { category?: Category; type?: ItemType; source?: string; topic?: Topic }
 
 const feedRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -29,6 +29,8 @@ const feedRoute = createRoute({
     category: isCategory(s.category) ? s.category : undefined,
     type: isItemType(s.type) ? s.type : undefined,
     source: typeof s.source === 'string' && s.source ? s.source : undefined,
+    // Topics only exist on the YouTube tab.
+    topic: s.category === 'channels' && isTopic(s.topic) ? s.topic : undefined,
   }),
   component: function FeedPage() {
     const search = feedRoute.useSearch()

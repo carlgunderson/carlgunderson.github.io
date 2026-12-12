@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import type { ItemsResponse, MarketsResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
-import type { Category, ItemType } from '../shared/sources'
+import type { Category, ItemType, Topic } from '../shared/sources'
 
 const get = async <T>(path: string): Promise<T> => {
   const res = await fetch(path, { headers: { accept: 'application/json' } })
@@ -8,7 +8,7 @@ const get = async <T>(path: string): Promise<T> => {
   return res.json() as Promise<T>
 }
 
-export type Filters = { category?: Category; type?: ItemType; source?: string }
+export type Filters = { category?: Category; type?: ItemType; source?: string; topic?: Topic }
 
 const qs = (params: Record<string, string | undefined>) => {
   const s = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1])).toString()

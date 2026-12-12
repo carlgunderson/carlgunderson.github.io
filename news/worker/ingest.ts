@@ -1,4 +1,4 @@
-import { sources, type Source } from '../shared/sources'
+import { DEFAULT_EVERY_MINUTES, sources, type Source } from '../shared/sources'
 import { parseFeed, type ParsedEntry } from './parse'
 
 const USER_AGENT = 'feed.carlgunderson.com/1.0 (personal feed reader)'
@@ -69,7 +69,7 @@ export const ingest = async (env: Env, now = Date.now()) => {
   const prev = new Map(prevRows.map(r => [r.source_id, r]))
   // Small slack so a 60-minute source is not skipped by a few seconds of cron jitter.
   const due = (s: (typeof sources)[number]) =>
-    !s.everyMinutes || now - (prev.get(s.id)?.last_attempt ?? 0) >= s.everyMinutes * 60_000 - 60_000
+    now - (prev.get(s.id)?.last_attempt ?? 0) >= (s.everyMinutes ?? DEFAULT_EVERY_MINUTES) * 60_000 - 60_000
   // Free Workers may make 50 outbound requests per invocation. Fetch the
   // longest-waiting sources first, up to the cap; the rest go next run.
   const batch = sources
