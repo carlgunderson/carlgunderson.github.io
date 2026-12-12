@@ -22,7 +22,9 @@ const toItem = (r: Row): Item[] => {
   title: r.title,
   link: r.link,
   summary: r.summary,
-  image: r.image ? `/api/img/${r.id}` : null,
+  // The query versions the URL so edge, service-worker and browser caches of
+  // older full-size images are bypassed.
+  image: r.image ? `/api/img/${r.id}?w=320` : null,
   paywalled: !!source.paywalled,
   publishedAt: r.published_at,
 }] : []
