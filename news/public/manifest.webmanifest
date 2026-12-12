@@ -1,6 +1,6 @@
 {
-  "name": "Carl's Daily News",
-  "short_name": "News",
+  "name": "CarlNews",
+  "short_name": "CarlNews",
   "description": "Daily current events from multiple sources.",
   "id": "/",
   "start_url": "/",

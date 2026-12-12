@@ -6,7 +6,7 @@ import { Sources } from './components/Sources'
 const Root = () => (
   <div className="app">
     <header className="masthead">
-      <Link to="/" search={{}} className="brand">News</Link>
+      <Link to="/" search={{}} className="brand">CarlNews</Link>
       <nav className="masthead-links">
         <Link to="/sources">Sources</Link>
         <a href="/feed.xml">RSS</a>

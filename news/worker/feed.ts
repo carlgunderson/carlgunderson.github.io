@@ -23,7 +23,7 @@ export const renderRss = (items: Item[], siteUrl: string, updatedAt: number | nu
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Carl's Daily News</title>
+    <title>CarlNews</title>
     <link>${esc(siteUrl)}</link>
     <atom:link href="${esc(`${siteUrl}/feed.xml`)}" rel="self" type="application/rss+xml"/>
     <description>Current events aggregated from multiple sources.</description>
