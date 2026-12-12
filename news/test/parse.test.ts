@@ -58,3 +58,11 @@ describe('cleanText', () => {
   })
 })
 
+
+describe('unwrapLink', async () => {
+  const { unwrapLink } = await import('../worker/parse')
+  it('unwraps Bing news redirects and leaves other links alone', () => {
+    expect(unwrapLink('http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=x&url=https%3a%2f%2fwww.reuters.com%2fworld%2fa%2f&c=1')).toBe('https://www.reuters.com/world/a/')
+    expect(unwrapLink('https://example.com/?url=https://evil.example')).toBe('https://example.com/?url=https://evil.example')
+  })
+})

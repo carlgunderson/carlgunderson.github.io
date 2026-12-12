@@ -52,7 +52,7 @@ Reddit is not supported: it ended RSS feeds on 2026-11-13 and closed new API acc
 
 ### Market movers (Finance tab)
 
-Daily top US gainers and losers (common stocks over $5 with real volume) from Alpha Vantage's free `TOP_GAINERS_LOSERS` endpoint, refreshed once after the close (22:15 UTC weekdays), each with recent headlines from Yahoo Finance ticker RSS or Google News. Uses one Alpha Vantage request per day. Get a free key at <https://www.alphavantage.co/support/#api-key>, then:
+Daily top US gainers and losers (common stocks over $5 with real volume) from Alpha Vantage's free `TOP_GAINERS_LOSERS` endpoint, refreshed once after the close (22:15 UTC weekdays), each with recent headlines from Yahoo Finance ticker RSS or Bing News search. Uses one Alpha Vantage request per day. Get a free key at <https://www.alphavantage.co/support/#api-key>, then:
 
 ```zsh
 pnpm exec wrangler secret put ALPHA_VANTAGE_API_KEY

@@ -120,6 +120,14 @@ const rssLink = (n: Node): string | null => {
   return null
 }
 
+// News-search feeds wrap article links in a redirect (bing.com/news/apiclick.aspx?url=…).
+// Unwrap them so links go straight to the publisher.
+export const unwrapLink = (link: string) => {
+  const u = URL.parse(link)
+  const target = u && /(^|\.)bing\.com$/.test(u.hostname) ? u.searchParams.get('url') : null
+  return target && /^https?:\/\//.test(target) ? target : link
+}
+
 export const parseFeed = (xml: string): ParsedEntry[] => {
   const doc = parser.parse(xml) as Node
   const rss = doc.rss as Node | undefined
@@ -131,7 +139,8 @@ export const parseFeed = (xml: string): ParsedEntry[] => {
     return rssItems.flatMap(n => {
       const guid = text(n.guid) ?? text(n['@rdf:about'])
       const enclosure = asArray(n.enclosure as Node[]).map(e => text(e['@url'])).find(isHttp) ?? null
-      const link = rssLink(n) ?? (isHttp(guid) ? guid : null) ?? enclosure
+      const raw = rssLink(n) ?? (isHttp(guid) ? guid : null) ?? enclosure
+      const link = raw && unwrapLink(raw)
       const title = cleanText(text(n.title), 300)
       if (!link || !title) return []
       return [{

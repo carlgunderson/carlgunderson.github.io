@@ -221,18 +221,18 @@ const premium: Source[] = [
   paywalled('ft', 'Financial Times', 'https://www.ft.com/rss/home', 'https://www.ft.com/', 'finance'),
 ]
 
-// Reuters has had no public RSS since 2020. Google News search feeds limited
-// to reuters.com carry its headlines; links open via news.google.com.
-const googleNews = (query: string) =>
-  `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`
+// Reuters has had no public RSS since 2020. Bing News search RSS limited to
+// reuters.com carries its headlines (Google News answers 503 to Workers).
+const bingNews = (query: string) =>
+  `https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss&setlang=en-US&cc=US`
 
 const reuters: Source[] = [
   {
-    ...feed('reuters-world', 'Reuters World', googleNews('when:24h site:reuters.com/world'), 'https://www.reuters.com/world/', 'breaking'),
+    ...feed('reuters-world', 'Reuters World', bingNews('site:reuters.com/world'), 'https://www.reuters.com/world/', 'breaking'),
     titleSuffix: ' - Reuters',
   },
   {
-    ...feed('reuters-business', 'Reuters Business', googleNews('when:24h site:reuters.com/business'), 'https://www.reuters.com/business/', 'finance'),
+    ...feed('reuters-business', 'Reuters Business', bingNews('site:reuters.com/business'), 'https://www.reuters.com/business/', 'finance'),
     titleSuffix: ' - Reuters',
   },
 ]

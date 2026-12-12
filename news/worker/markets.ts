@@ -3,7 +3,7 @@ import { cleanText, parseFeed } from './parse'
 
 // Daily US stock movers from Alpha Vantage's free TOP_GAINERS_LOSERS endpoint
 // (one request per refresh; free keys allow 25/day), plus headlines per ticker
-// from Yahoo Finance's ticker RSS, falling back to a Google News search.
+// from Yahoo Finance's ticker RSS, falling back to a Bing News search.
 // Needs the ALPHA_VANTAGE_API_KEY secret; without it the markets panel stays hidden.
 
 const PER_SIDE = 5
@@ -41,7 +41,7 @@ const getXml = async (url: string) => {
   return res.text()
 }
 
-// Google News titles end with " - Publisher".
+// News-search titles may end with " - Publisher".
 const splitPublisher = (title: string): [string, string | null] => {
   const m = title.match(/^(.*\S)\s+-\s+([^-]{2,60})$/)
   return m ? [m[1], m[2].trim()] : [title, null]
@@ -57,8 +57,9 @@ export const tickerNews = async (ticker: string, now = Date.now()): Promise<Move
     if (news.length) return news.slice(0, NEWS_PER_TICKER)
   } catch {}
   try {
-    const q = encodeURIComponent(`"${ticker}" stock when:3d`)
-    const xml = await getXml(`https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`)
+    // Google News answers 503 to Workers; Bing News search RSS does not.
+    const q = encodeURIComponent(`"${ticker}" stock`)
+    const xml = await getXml(`https://www.bing.com/news/search?q=${q}&format=rss&setlang=en-US&cc=US`)
     return parseFeed(xml)
       .map(e => {
         const [title, publisher] = splitPublisher(e.title)
