@@ -10,6 +10,10 @@ import { ItemRow } from './ItemRow'
 
 const JUST_IN_MS = 60 * 60_000
 
+// TanStack Router marks every link to '/' active regardless of search params;
+// filter links compute their own active state instead.
+const NO_AUTO_ACTIVE = {}
+
 const useNow = (ms = 60_000) => {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -49,17 +53,17 @@ const JustIn = ({ now }: { now: number }) => {
 const Tabs = ({ category, type }: FeedSearch) => (
   <div className="filters">
     <nav className="tabs" aria-label="Category">
-      <Link to="/" search={{ type }} className={!category ? 'active' : ''}>All</Link>
+      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ type }} className={!category ? 'active' : ''}>All</Link>
       {(Object.entries(categories) as [Category, string][]).map(([key, label]) => (
-        <Link key={key} to="/" search={{ category: key, type }} className={category === key ? 'active' : ''}>
+        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: key, type }} className={category === key ? 'active' : ''}>
           {label}
         </Link>
       ))}
     </nav>
     <nav className="chips" aria-label="Type">
-      <Link to="/" search={{ category }} className={!type ? 'active' : ''}>Everything</Link>
+      <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ category }} className={!type ? 'active' : ''}>Everything</Link>
       {(Object.entries(itemTypes) as [ItemType, string][]).map(([key, label]) => (
-        <Link key={key} to="/" search={{ category, type: key }} className={type === key ? 'active' : ''}>
+        <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category, type: key }} className={type === key ? 'active' : ''}>
           {label}
         </Link>
       ))}
@@ -92,7 +96,7 @@ export const Feed = (filters: FeedSearch) => {
       <Tabs {...filters} />
       <div className="status-bar">
         <span>
-          {source ? <>Showing <strong>{source.name}</strong> · <Link to="/" search={{}}>clear</Link> · </> : null}
+          {source ? <>Showing <strong>{source.name}</strong> · <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{}}>clear</Link> · </> : null}
           {updatedAt ? `Updated ${timeAgo(updatedAt, now)}` : q.isPending ? 'Loading…' : 'Waiting for first fetch'}
         </span>
         <button type="button" className="refresh" onClick={() => q.refetch()} disabled={q.isFetching}>
