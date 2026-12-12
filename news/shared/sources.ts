@@ -19,7 +19,7 @@ export const categories = {
   geopolitics: 'Geopolitics',
   'us-politics': 'US politics',
   finance: 'Finance',
-  channels: 'Channels',
+  channels: 'YouTube',
 } as const
 
 export type Category = keyof typeof categories

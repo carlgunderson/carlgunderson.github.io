@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import { categories, itemTypes, sourceById, type Category, type ItemType } from '../../shared/sources'
+import { categories, itemTypes, sourceById, sources, type Category, type ItemType } from '../../shared/sources'
 import type { Item } from '../../shared/types'
 import { itemsQuery, justInQuery } from '../api'
 import type { FeedSearch } from '../router'
@@ -10,6 +10,9 @@ import { ItemRow } from './ItemRow'
 import { Markets } from './Markets'
 
 const JUST_IN_MS = 60 * 60_000
+
+// Tabs only for categories that have at least one source configured.
+const usedCategories = new Set(sources.map(s => s.category))
 
 // TanStack Router marks every link to '/' active regardless of search params;
 // filter links compute their own active state instead.
@@ -86,7 +89,7 @@ const Tabs = ({ category, type, source, freshness }: FeedSearch & { freshness: F
   <div className="filters">
     <nav className="tabs" aria-label="Category">
       <Link activeProps={NO_AUTO_ACTIVE} to="/" search={{ type }} className={!category ? 'active' : ''}>All</Link>
-      {(Object.entries(categories) as [Category, string][]).map(([key, label]) => (
+      {(Object.entries(categories) as [Category, string][]).filter(([key]) => usedCategories.has(key)).map(([key, label]) => (
         <Link key={key} activeProps={NO_AUTO_ACTIVE} to="/" search={{ category: key, type }} className={category === key ? 'active' : ''}>
           {label}
         </Link>
