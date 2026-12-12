@@ -62,12 +62,16 @@ const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry
 
 export const ingest = async (env: Env, now = Date.now()) => {
   const { DB } = env
-  const { results: prevRows } = await DB.prepare('SELECT source_id, etag, last_modified FROM source_state').all<
-    Validators & { source_id: string }
-  >()
+  const { results: prevRows } = await DB.prepare(
+    'SELECT source_id, etag, last_modified, last_attempt FROM source_state',
+  ).all<Validators & { source_id: string; last_attempt: number }>()
   const prev = new Map(prevRows.map(r => [r.source_id, r]))
+  // Small slack so a 60-minute source is not skipped by a few seconds of cron jitter.
+  const due = (s: (typeof sources)[number]) =>
+    !s.everyMinutes || now - (prev.get(s.id)?.last_attempt ?? 0) >= s.everyMinutes * 60_000 - 60_000
+  const batch = sources.filter(due)
   const results = await Promise.allSettled(
-    sources.map(async source => {
+    batch.map(async source => {
       try {
         const { entries, validators } = await fetchSource(source, prev.get(source.id) ?? null)
         if (entries) await storeEntries(DB, source, entries, now)
@@ -101,7 +105,7 @@ export const ingest = async (env: Env, now = Date.now()) => {
   ])
 
   const summary = results.map((r, i) => ({
-    source: sources[i].id,
+    source: batch[i].id,
     ok: r.status === 'fulfilled',
     ...(r.status === 'fulfilled' ? { items: r.value } : { error: String(r.reason) }),
   }))

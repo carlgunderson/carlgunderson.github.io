@@ -11,6 +11,8 @@ const STALE_MS = 30 * 60_000
 // Movers refresh on their own cron after the US close; this is the backstop.
 const MOVERS_STALE_MS = 12 * 3_600_000
 const MOVERS_CRON = '15 22 * * 1-5'
+// Thumbnails render at most 160 CSS px wide; 2x for retina.
+const THUMB_WIDTH = 320
 
 
 const json = (body: unknown, maxAge = 60) =>
@@ -31,10 +33,18 @@ const proxyImage = async (req: Request, env: Env, ctx: ExecutionContext, id: str
   const src = await itemImage(env.DB, id)
   const target = src ? URL.parse(src) : null
   if (!target || !/^https?:$/.test(target.protocol)) return new Response('Not found', { status: 404 })
-  const upstream = await fetch(target, {
-    headers: { accept: 'image/avif,image/webp,image/*;q=0.8' },
+  const headers = { accept: 'image/avif,image/webp,image/*;q=0.8' }
+  // Resize to thumbnail size with Cloudflare Images transformations (free
+  // plan: 5,000 unique transformations/month, enable on the zone). If they
+  // are not enabled the request fails and we fall back to the original.
+  const resized = await fetch(target, {
+    headers,
     signal: AbortSignal.timeout(10_000),
+    cf: { image: { width: THUMB_WIDTH, fit: 'scale-down', format: 'webp', quality: 75 } },
   }).catch(() => null)
+  const upstream = resized?.ok && resized.headers.get('content-type')?.startsWith('image/')
+    ? resized
+    : await fetch(target, { headers, signal: AbortSignal.timeout(10_000) }).catch(() => null)
   const type = upstream?.headers.get('content-type') ?? ''
   if (!upstream?.ok || !type.startsWith('image/') || type.includes('svg'))
     return new Response('Image unavailable', { status: 502, headers: { 'cache-control': 'public, max-age=3600' } })
