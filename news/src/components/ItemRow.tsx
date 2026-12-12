@@ -2,14 +2,14 @@ import { sourceById } from '../../shared/sources'
 import type { Item } from '../../shared/types'
 import { timeAgo } from '../time'
 
-const typeLabel = { video: 'Video', audio: 'Podcast', post: 'Reddit', article: null } as const
+const typeLabel = { video: 'Video', audio: 'Podcast', article: null } as const
 
 // Thumbnails go through the Worker so the page never hits third-party hosts.
 const proxied = (url: string) => `/api/img?u=${encodeURIComponent(url)}`
 
 export const ItemRow = ({ item, now }: { item: Item; now: number }) => {
   const source = sourceById.get(item.sourceId)
-  const thumb = item.type === 'video' || item.type === 'post' ? item.image : null
+  const thumb = item.type === 'video' ? item.image : null
   return (
     <li className={`item item-${item.type}`}>
       <a className="item-link" href={item.link} target="_blank" rel="noopener noreferrer">

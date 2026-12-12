@@ -52,30 +52,3 @@ describe('cleanText', () => {
   })
 })
 
-describe('reddit', () => {
-  it('maps a listing and skips stickied posts', async () => {
-    const { mapListing } = await import('../worker/reddit')
-    const items = mapListing({
-      data: {
-        children: [
-          { data: { id: 'x', title: 'Pinned', permalink: '/r/wsb/x', created_utc: 1, stickied: true } },
-          {
-            data: {
-              id: 'abc', title: 'GME &amp; me', permalink: '/r/wallstreetbets/comments/abc/gme/', created_utc: 1797087600,
-              score: 420, num_comments: 69, selftext: 'Diamond hands',
-              preview: { images: [{ source: { url: 'https://preview.redd.it/a.jpg?w=1&amp;s=2' } }] },
-            },
-          },
-        ],
-      },
-    })
-    expect(items).toEqual([{
-      guid: 't3_abc',
-      title: 'GME & me',
-      link: 'https://www.reddit.com/r/wallstreetbets/comments/abc/gme/',
-      summary: '420 upvotes · 69 comments · Diamond hands',
-      image: 'https://preview.redd.it/a.jpg?w=1&s=2',
-      publishedAt: 1797087600000,
-    }])
-  })
-})

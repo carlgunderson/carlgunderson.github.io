@@ -8,7 +8,7 @@ import { ingest } from './ingest'
 // the next API read kicks off an ingest in the background.
 const STALE_MS = 30 * 60_000
 
-const IMG_HOSTS = ['ytimg.com', 'redd.it', 'redditmedia.com']
+const IMG_HOSTS = ['ytimg.com']
 
 const json = (body: unknown, maxAge = 60) =>
   Response.json(body, { headers: { 'cache-control': `public, max-age=${maxAge}` } })

@@ -7,7 +7,6 @@ export const itemTypes = {
   article: 'Articles',
   video: 'Video',
   audio: 'Podcasts',
-  post: 'Reddit',
 } as const
 
 export type ItemType = keyof typeof itemTypes
@@ -30,9 +29,6 @@ export type Source = {
   homepage: string
   type: ItemType
   category: Category
-  // Set for Reddit sources. With REDDIT_CLIENT_ID/SECRET configured the
-  // Worker uses Reddit's OAuth API; otherwise it falls back to `url` (.rss).
-  reddit?: { subreddit: string; sort: 'hot' | 'top' | 'new'; t?: 'day' | 'week' }
 }
 
 const feed = (id: string, name: string, url: string, homepage: string, category: Category, type: ItemType = 'article'): Source => ({
@@ -44,15 +40,6 @@ const feed = (id: string, name: string, url: string, homepage: string, category:
   category,
 })
 
-const reddit = (subreddit: string, category: Category, sort: 'hot' | 'top' | 'new' = 'top', t: 'day' | 'week' = 'day'): Source => ({
-  id: `r-${subreddit.toLowerCase()}`,
-  name: `r/${subreddit}`,
-  url: `https://www.reddit.com/r/${subreddit}/${sort}/.rss${sort === 'top' ? `?t=${t}` : ''}`,
-  homepage: `https://www.reddit.com/r/${subreddit}/`,
-  type: 'post',
-  category,
-  reddit: { subreddit, sort, ...(sort === 'top' ? { t } : {}) },
-})
 
 const youtube = (id: string, name: string, channelId: string, category: Category = 'channels'): Source => ({
   id,
@@ -177,12 +164,13 @@ const usPolitics: Source[] = [
 // Mix of Carl's examples and Claude's picks, adjust freely.
 const finance: Source[] = [
   feed('economist-finance', 'The Economist: Finance & economics', 'https://www.economist.com/finance-and-economics/rss.xml', 'https://www.economist.com/finance-and-economics', 'finance'),
-  feed('business-insider-markets', 'Business Insider Markets', 'https://markets.businessinsider.com/rss/news', 'https://markets.businessinsider.com/', 'finance'),
+  feed('business-insider', 'Business Insider', 'https://feeds.businessinsider.com/custom/all', 'https://www.businessinsider.com/', 'finance'),
   feed('coindesk', 'CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/', 'https://www.coindesk.com/', 'finance'),
   feed('decrypt', 'Decrypt', 'https://decrypt.co/feed', 'https://decrypt.co/', 'finance'),
   feed('planet-money', 'Planet Money', 'https://feeds.npr.org/510289/podcast.xml', 'https://www.npr.org/podcasts/510289/planet-money', 'finance', 'audio'),
   feed('the-indicator', 'The Indicator', 'https://feeds.npr.org/510325/podcast.xml', 'https://www.npr.org/podcasts/510325/the-indicator-from-planet-money', 'finance', 'audio'),
-  reddit('wallstreetbets', 'finance'),
+  // Reddit (e.g. r/wallstreetbets) is not possible: Reddit ended RSS on
+  // 2026-11-13 and closed new API access on 2026-10-31.
 ]
 
 // Stretch goal: fast-moving top stories. Anything here also feeds the

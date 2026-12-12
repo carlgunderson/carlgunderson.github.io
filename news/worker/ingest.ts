@@ -1,9 +1,8 @@
 import { sources, type Source } from '../shared/sources'
 import { parseFeed, type ParsedEntry } from './parse'
-import { fetchRedditOAuth, redditCreds } from './reddit'
 
 const USER_AGENT = 'news.carlgunderson.com/1.0 (personal feed reader)'
-const FETCH_TIMEOUT_MS = 10_000
+const FETCH_TIMEOUT_MS = 20_000
 // Items claiming a publish date in the future are clamped to fetch time.
 const FUTURE_SKEW_MS = 10 * 60_000
 
@@ -13,11 +12,8 @@ export const itemId = async (sourceId: string, e: Pick<ParsedEntry, 'guid' | 'li
   return [...new Uint8Array(hash).slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
-const fetchSource = async (source: Source, env: Env) => {
+const fetchSource = async (source: Source) => {
   const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS)
-  const creds = source.reddit ? redditCreds(env, USER_AGENT) : null
-  if (source.reddit && creds) return fetchRedditOAuth({ ...source, reddit: source.reddit }, creds, signal)
-
   const res = await fetch(source.url, {
     headers: {
       'user-agent': USER_AGENT,
@@ -51,7 +47,7 @@ export const ingest = async (env: Env, now = Date.now()) => {
   const results = await Promise.allSettled(
     sources.map(async source => {
       try {
-        const entries = await fetchSource(source, env)
+        const entries = await fetchSource(source)
         await storeEntries(DB, source, entries, now)
         await DB.prepare(
           `INSERT INTO source_state (source_id, last_attempt, last_success, last_error, item_count)

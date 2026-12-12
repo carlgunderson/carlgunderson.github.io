@@ -1,3 +1,0 @@
-# Copy to .dev.vars for local dev. Optional: enables Reddit OAuth.
-REDDIT_CLIENT_ID=
-REDDIT_CLIENT_SECRET=
