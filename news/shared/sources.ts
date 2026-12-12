@@ -418,7 +418,7 @@ const weeklies: Source[] = [
 ].map(weekly)
 
 // ---------------------------------------------------------------------------
-// Audio feeds for the podcasts Carl follows on YouTube (matched through
+// Audio feeds for the podcasts Carl follows on YouTube and Spotify (matched through
 // Apple's podcast directory). Their YouTube channels are in too, so an
 // episode can appear once as video and once as audio.
 // ---------------------------------------------------------------------------
@@ -438,6 +438,10 @@ const podcasts: Source[] = [
   podcast('pod-majority-report', 'The Majority Report', 'https://majorityfm.libsyn.com/rss', 'https://majority.fm/', 'world'),
   podcast('pod-breaking-points', 'Breaking Points', 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/e7fd5ae7-7621-4e41-9b85-b0ab0164b634/4c1a5135-4197-47c9-b19b-b0ab0164b667/podcast.rss', 'https://breakingpoints.com/', 'world'),
   podcast('pod-secular-talk', 'Secular Talk', 'https://rss.buzzsprout.com/2035634.rss', 'https://www.youtube.com/@SecularTalk', 'world'),
+  // From Carl's Spotify library (2026-12-12).
+  podcast('pod-gavin-newsom', 'This is Gavin Newsom', 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/6160fe69-db2d-426f-9e1e-b28f000b218b/3fc5a719-fb02-45e8-9018-b28f000b2b45/podcast.rss', 'https://www.iheart.com/podcast/this-is-gavin-newsom/', 'world'),
+  podcast('pod-gtmnow', 'The GTMnow Podcast', 'https://rss.buzzsprout.com/2090897.rss', 'https://gtmnow.com/', 'finance'),
+  podcast('pod-club-random', 'Club Random with Bill Maher', 'https://rss.pdrl.fm/f10906/feeds.megaphone.fm/MCI6910680963', 'https://clubrandom.com/', 'ideas'),
   // Unverified: the directory match is titled "Professor Jiang, No Ads".
   podcast('pod-predictive-history', 'Predictive History', 'https://anchor.fm/s/1112dd5b8/podcast/rss', 'https://www.youtube.com/@PredictiveHistory', 'world'),
 ].map(weekly)
