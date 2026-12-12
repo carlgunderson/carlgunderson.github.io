@@ -1,12 +1,16 @@
 import { isCategory, isItemType, sources, sourceById } from '../shared/sources'
-import type { SourcesResponse } from '../shared/types'
+import type { MarketsResponse, SourcesResponse } from '../shared/types'
 import { itemImage, lastIngest, listItems, sourceStates } from './db'
 import { renderRss } from './feed'
 import { ingest } from './ingest'
+import { latestMovers, refreshMovers } from './markets'
 
 // If the cron has not run for this long (fresh deploy, missed trigger),
 // the next API read kicks off an ingest in the background.
 const STALE_MS = 30 * 60_000
+// Movers refresh on their own cron after the US close; this is the backstop.
+const MOVERS_STALE_MS = 12 * 3_600_000
+const MOVERS_CRON = '15 22 * * 1-5'
 
 
 const json = (body: unknown, maxAge = 60) =>
@@ -93,6 +97,15 @@ export default {
         return json(body)
       }
 
+      case '/api/markets': {
+        const latest = await latestMovers(env.DB)
+        const configured = !!env.ALPHA_VANTAGE_API_KEY
+        if (configured && (!latest || Date.now() - latest.fetchedAt > MOVERS_STALE_MS))
+          ctx.waitUntil(refreshMovers(env).catch(console.error))
+        const body: MarketsResponse = { movers: latest?.movers ?? null, configured }
+        return json(body, 300)
+      }
+
       case '/feed.xml': {
         await refreshIfStale(env, ctx)
         const { items, updatedAt } = await listItems(env.DB, { limit: 100 })
@@ -108,7 +121,7 @@ export default {
     return json({ error: 'not found' }, 0)
   },
 
-  async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(ingest(env))
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(controller.cron === MOVERS_CRON ? refreshMovers(env) : ingest(env))
   },
 } satisfies ExportedHandler<Env>

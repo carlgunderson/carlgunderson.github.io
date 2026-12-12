@@ -49,3 +49,13 @@ pnpm run deploy              # build, wrangler deploy, apply D1 migrations
 After that, `.github/workflows/news-deploy.yml` deploys on every push to `main` that touches `news/`, once the repo has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
 Reddit is not supported: it ended RSS feeds on 2026-11-13 and closed new API access on 2026-10-31.
+
+### Market movers (Finance tab)
+
+Daily top US gainers and losers (common stocks over $5 with real volume) from Alpha Vantage's free `TOP_GAINERS_LOSERS` endpoint, refreshed once after the close (22:15 UTC weekdays), each with recent headlines from Yahoo Finance ticker RSS or Google News. Uses one Alpha Vantage request per day. Get a free key at <https://www.alphavantage.co/support/#api-key>, then:
+
+```zsh
+pnpm exec wrangler secret put ALPHA_VANTAGE_API_KEY
+```
+
+Without the secret the panel stays hidden.

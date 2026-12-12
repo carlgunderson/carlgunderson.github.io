@@ -35,3 +35,32 @@ export type SourceStatus = {
 export type SourcesResponse = {
   sources: SourceStatus[]
 }
+
+export type MoverNews = {
+  title: string
+  link: string
+  publisher: string | null
+  publishedAt: number | null
+}
+
+export type Mover = {
+  ticker: string
+  price: number
+  changePct: number
+  volume: number
+  news: MoverNews[]
+}
+
+export type MarketMovers = {
+  // Trading day the data is for, YYYY-MM-DD (US/Eastern).
+  day: string
+  // Provider's last-updated stamp, as given.
+  asOf: string
+  gainers: Mover[]
+  losers: Mover[]
+}
+
+export type MarketsResponse = {
+  movers: MarketMovers | null
+  configured: boolean
+}

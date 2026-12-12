@@ -333,3 +333,38 @@ a { color: inherit; }
 .source-state.ok { color: #3d8b4f; }
 .source-state.bad { color: var(--accent); }
 @media (prefers-color-scheme: dark) { .source-state.ok { color: #7cc48b; } }
+
+/* Market movers (Finance tab) */
+
+.markets {
+  margin: 12px 0 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+}
+.markets-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.markets-title { margin: 0; font: 600 12px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.markets-day { font-size: 12px; color: var(--faint); }
+.markets-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
+@media (max-width: 640px) { .markets-cols { grid-template-columns: 1fr; gap: 16px; } }
+.markets-side { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.movers { list-style: none; margin: 0; padding: 0; }
+.mover { padding: 8px 0; border-top: 1px solid var(--line); }
+.mover-head { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.mover-ticker { font-weight: 700; font-size: 14px; text-decoration: none; letter-spacing: 0.02em; }
+.mover-ticker:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mover-price { font-size: 13px; color: var(--faint); }
+.mover-change { margin-left: auto; font-size: 13px; font-weight: 600; }
+.mover-change.up, .markets-side.gainers { color: #2f8a4a; }
+.mover-change.down, .markets-side.losers { color: #c2412d; }
+@media (prefers-color-scheme: dark) {
+  .mover-change.up, .markets-side.gainers { color: #6cc584; }
+  .mover-change.down, .markets-side.losers { color: #ef7a63; }
+}
+.mover-news { list-style: none; margin: 4px 0 0; padding: 0; }
+.mover-news li { margin-top: 4px; font-size: 13px; line-height: 1.35; }
+.mover-news a { text-decoration: none; }
+.mover-news a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mover-news-meta { display: block; font-size: 11px; color: var(--faint); }
+.mover-none { margin: 4px 0 0; font-size: 12px; color: var(--faint); }

@@ -7,6 +7,7 @@ import { itemsQuery, justInQuery } from '../api'
 import type { FeedSearch } from '../router'
 import { dayLabel, timeAgo } from '../time'
 import { ItemRow } from './ItemRow'
+import { Markets } from './Markets'
 
 const JUST_IN_MS = 60 * 60_000
 
@@ -137,6 +138,7 @@ export const Feed = (filters: FeedSearch) => {
       />
 
       {!filters.category && !filters.type && !filters.source && <JustIn now={now} />}
+      {filters.category === 'finance' && !filters.type && !filters.source && <Markets now={now} />}
 
       {q.isError && <p className="notice error">Couldn’t load the feed: {q.error.message}</p>}
       {q.isSuccess && !items.length && (
