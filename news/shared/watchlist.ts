@@ -1,7 +1,20 @@
-// Stocks you follow. TODO(Carl): replace with your tickers (US symbols).
-// Paste a TradingView watchlist export or your Robinhood holdings here.
-// Capped at 20: each ticker costs two Finnhub calls per refresh, and a free
-// Worker may make at most 50 outbound requests per run.
-export const watchlist: string[] = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA']
+// Stocks Carl follows, from his Robinhood holdings and lists (2026-12-12).
+// US symbols only: indexes (SPX) and crypto are not Finnhub stock quotes.
+// Each refresh run updates WATCHLIST_PER_RUN tickers (two Finnhub calls each;
+// a free Worker may make at most 50 outbound requests per run), longest-stale
+// first, so with 15-minute runs every ticker refreshes at least every 30 min.
+export const watchlist: string[] = [
+  // Held
+  'AAPL', 'RIVN', 'XE', 'RVII',
+  // Tech
+  'AMZN', 'GOOGL', 'MSFT', 'META', 'TSLA', 'PLTR', 'NFLX', 'NET', 'BABA', 'ABNB', 'SNAP', 'SPCX',
+  // Hyperscalers and AI
+  'MU', 'CRWV', 'ANT',
+  // Energy
+  'CCJ', 'CEG', 'OKLO',
+  // My First List
+  'DIS', 'SBUX', 'F', 'BAC', 'GE', 'ZM', 'GPRO', 'CGC', 'TLRY',
+]
 
-export const WATCHLIST_MAX = 20
+export const WATCHLIST_MAX = 40
+export const WATCHLIST_PER_RUN = 20

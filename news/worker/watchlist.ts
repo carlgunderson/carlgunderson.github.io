@@ -1,4 +1,4 @@
-import { watchlist, WATCHLIST_MAX } from '../shared/watchlist'
+import { watchlist, WATCHLIST_MAX, WATCHLIST_PER_RUN } from '../shared/watchlist'
 import type { MoverNews, WatchItem } from '../shared/types'
 import { cleanText } from './parse'
 
@@ -48,11 +48,15 @@ export const refreshWatchlist = async (env: Env) => {
   if (!key) return
   const now = Date.now()
   const tickers = [...new Set(watchlist.map(t => t.trim().toUpperCase()).filter(Boolean))].slice(0, WATCHLIST_MAX)
+  const { results: stored } = await env.DB.prepare('SELECT ticker, fetched_at FROM watchlist').all<{ ticker: string; fetched_at: number }>()
+  const fetchedAt = new Map(stored.map(r => [r.ticker, r.fetched_at]))
+  // Never-fetched tickers first, then the stalest.
+  const batch = [...tickers].sort((a, b) => (fetchedAt.get(a) ?? 0) - (fetchedAt.get(b) ?? 0)).slice(0, WATCHLIST_PER_RUN)
   const from = day(now - NEWS_DAYS * 86_400_000)
   const to = day(now)
 
   const results = await Promise.allSettled(
-    tickers.map(async ticker => {
+    batch.map(async ticker => {
       const [q, news] = await Promise.all([
         get<Quote>(`/quote?symbol=${ticker}`, key).catch(() => null),
         get<News[]>(`/company-news?symbol=${ticker}&from=${from}&to=${to}`, key).catch(() => []),
@@ -70,7 +74,7 @@ export const refreshWatchlist = async (env: Env) => {
     // Drop tickers removed from the config.
     env.DB.prepare(`DELETE FROM watchlist WHERE ticker NOT IN (${tickers.map(() => '?').join(', ') || "''"})`).bind(...tickers),
   ])
-  console.log(JSON.stringify({ event: 'watchlist', tickers: tickers.length, stored: items.length }))
+  console.log(JSON.stringify({ event: 'watchlist', tickers: tickers.length, refreshed: items.length }))
 }
 
 export const readWatchlist = async (db: D1Database) => {
