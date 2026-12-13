@@ -1,8 +1,9 @@
 import { DEFAULT_EVERY_MINUTES, sources, type Source } from '../shared/sources'
+import { instance } from '../shared/instance'
 import { fetchApiSource } from './apiSources'
 import { parseFeed, type ParsedEntry } from './parse'
 
-const USER_AGENT = 'feed.carlgunderson.com/1.0 (personal feed reader)'
+const USER_AGENT = `${new URL(instance.siteUrl).host}/1.0 (personal feed reader)`
 const FETCH_TIMEOUT_MS = 20_000
 const MAX_FETCHES_PER_RUN = 40
 // Items claiming a publish date in the future are clamped to fetch time.
@@ -79,9 +80,9 @@ const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry
 }
 
 // D1's free plan allows 100,000 rows written per day (UTC), counting every
-// index entry. Ingest stops for the day well before that, so markets,
+// index entry, across every instance on the account. Ingest stops for the day well before that, so markets,
 // watchlist and reads keep working and the account is never locked out.
-export const DAILY_WRITE_BUDGET = 60_000
+export const DAILY_WRITE_BUDGET = instance.writeBudget
 const writesKey = (now: number) => `writes:${new Date(now).toISOString().slice(0, 10)}`
 
 export const writesToday = async (db: D1Database, now = Date.now()) =>

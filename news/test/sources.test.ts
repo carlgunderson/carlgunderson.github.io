@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_EVERY_MINUTES, sources } from '../shared/sources'
+import { DEFAULT_EVERY_MINUTES, sourcesByInstance } from '../shared/sources'
+import { instanceById } from '../shared/instance'
 
-describe('sources', () => {
+describe.each(Object.entries(sourcesByInstance))('%s sources', (_, sources) => {
   it('has unique ids', () => {
     expect(new Set(sources.map(s => s.id)).size).toBe(sources.length)
+  })
+
+  it('has fetchable urls', () => {
+    for (const s of sources) expect(s.url, s.id).toMatch(/^https:\/\//)
   })
 
   // Cron runs every 5 minutes with 40 fetches each: 480 per hour.
@@ -11,4 +16,10 @@ describe('sources', () => {
     const perHour = sources.reduce((n, s) => n + 60 / (s.everyMinutes ?? DEFAULT_EVERY_MINUTES), 0)
     expect(perHour).toBeLessThan(480 * 0.9)
   })
+})
+
+// Every instance shares the account's 100k D1 writes/day.
+it('instance write budgets fit the shared D1 limit', () => {
+  const total = Object.values(instanceById).reduce((n, i) => n + i.writeBudget, 0)
+  expect(total).toBeLessThanOrEqual(85_000)
 })

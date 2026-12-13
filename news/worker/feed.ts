@@ -1,4 +1,5 @@
 import { categories, sourceById } from '../shared/sources'
+import { instance } from '../shared/instance'
 import type { Item } from '../shared/types'
 
 const esc = (s: string) =>
@@ -23,10 +24,10 @@ export const renderRss = (items: Item[], siteUrl: string, updatedAt: number | nu
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>CarlNews</title>
+    <title>${esc(instance.name)}</title>
     <link>${esc(siteUrl)}</link>
     <atom:link href="${esc(`${siteUrl}/feed.xml`)}" rel="self" type="application/rss+xml"/>
-    <description>Current events aggregated from multiple sources.</description>
+    <description>${esc(instance.description)}</description>
     <language>en</language>
     <lastBuildDate>${new Date(updatedAt ?? Date.now()).toUTCString()}</lastBuildDate>
     <ttl>15</ttl>

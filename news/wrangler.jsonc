@@ -33,5 +33,24 @@
   "vars": {
     "SITE_URL": "https://feed.carlgunderson.com",
     "RETENTION_DAYS": "7"
+  },
+
+  // PaigeNews: same code, its own Worker, database and domain. Build with
+  // CLOUDFLARE_ENV=paige (pnpm deploy:paige), which also selects Paige's
+  // sources and branding. Only the ingest cron: the free plan allows 5 cron
+  // triggers per account and CarlNews uses 3.
+  "env": {
+    "paige": {
+      "name": "paige-news",
+      "triggers": { "crons": ["*/5 * * * *"] },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "paige-news", "database_id": "c44a6992-306b-48f9-90a8-9d33acc29a32", "migrations_dir": "migrations" }
+      ],
+      "routes": [{ "pattern": "paige.carlgunderson.com", "custom_domain": true }],
+      "vars": {
+        "SITE_URL": "https://paige.carlgunderson.com",
+        "RETENTION_DAYS": "7"
+      }
+    }
   }
 }
