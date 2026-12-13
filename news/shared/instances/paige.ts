@@ -4,10 +4,11 @@
 // suppliers for bulk cord and metal rings/lampshade frames).
 import { feed, podcast, weekly, youtube, type Category, type Source } from '../catalog'
 
-// Google News search RSS for topics without a dedicated outlet feed (Bing's
-// news RSS returned empty results for OR queries when checked).
-const googleNews = (query: string) =>
-  `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`
+// Bing News search RSS for topics without a dedicated outlet feed. Keep the
+// queries simple: OR queries came back empty when checked. (Google News RSS
+// answers 503 to Cloudflare Workers.)
+const bingNews = (query: string) =>
+  `https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss&setlang=en-US&cc=US`
 
 const yt = (id: string, name: string, channelId: string, category: Category) =>
   youtube(id, name, channelId, 'other', category)
@@ -45,7 +46,7 @@ const plants: Source[] = [
   feed('maps', 'MAPS', 'https://maps.org/feed/', 'https://maps.org/', 'plants'),
   feed('chacruna', 'Chacruna', 'https://chacruna.net/feed/', 'https://chacruna.net/', 'plants'),
   feed('psymposia', 'Psymposia', 'https://www.psymposia.com/feed/', 'https://www.psymposia.com/', 'plants'),
-  feed('psychedelics-news', 'Psychedelics in the news', googleNews('psilocybin OR ayahuasca OR "psychedelic therapy"'), 'https://news.google.com/', 'plants'),
+  feed('psychedelics-news', 'Psychedelics in the news', bingNews('psilocybin'), 'https://www.bing.com/news', 'plants'),
   podcast('pod-psychedelics-today', 'Psychedelics Today', 'https://rss.libsyn.com/shows/81895/destinations/381511.xml', 'https://psychedelicstoday.com/', 'plants'),
   podcast('pod-third-wave', 'The Psychedelic Podcast (Third Wave)', 'https://rss.libsyn.com/shows/91791/destinations/459512.xml', 'https://thethirdwave.co/', 'plants'),
   podcast('pod-plants-of-the-gods', 'Plants of the Gods (Mark Plotkin)', 'https://rss.libsyn.com/shows/311033/destinations/2498504.xml', 'https://www.amazonteam.org/', 'plants'),
@@ -94,7 +95,7 @@ const fiber: Source[] = [
   weekly(feed('colossal-craft', 'Colossal: Craft', 'https://www.thisiscolossal.com/category/craft/feed/', 'https://www.thisiscolossal.com/category/craft/', 'fiber')),
   weekly(feed('textile-artist', 'TextileArtist.org', 'https://www.textileartist.org/feed', 'https://www.textileartist.org/', 'fiber')),
   weekly(feed('my-modern-met', 'My Modern Met', 'https://mymodernmet.com/feed/', 'https://mymodernmet.com/', 'fiber')),
-  weekly(feed('macrame-news', 'Macramé in the news', googleNews('macrame OR "fiber art"'), 'https://news.google.com/', 'fiber')),
+  weekly(feed('macrame-news', 'Macramé in the news', bingNews('macrame'), 'https://www.bing.com/news', 'fiber')),
   // Supplier catalog feeds (Shopify collections/all.atom for Bobbiny, Hemptique,
   // Niroma, Modern Macrame) were rate-limited or blocked when checked on
   // 2026-12-13, so none are listed yet.
