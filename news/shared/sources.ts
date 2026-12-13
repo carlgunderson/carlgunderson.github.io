@@ -319,6 +319,9 @@ const finance: Source[] = [
   // Finnhub's market-wide wire (Reuters, CNBC, MarketWatch...), via the
   // FINNHUB_API_KEY that also powers the watchlist.
   { ...feed('finnhub-market-news', 'Market news (Finnhub)', 'https://finnhub.io/api/v1/news?category=general', 'https://finnhub.io/', 'finance'), api: 'finnhub-news' },
+  feed('nasdaq-earnings', 'Nasdaq: Earnings', 'https://www.nasdaq.com/feed/rssoutbound?category=Earnings', 'https://www.nasdaq.com/news-and-insights/topic/markets/earnings', 'finance'),
+  // Movers and "stocks to watch"; many articles are IBD Digital only.
+  paywalled('ibd', "Investor's Business Daily", 'https://www.investors.com/feed/', 'https://www.investors.com/', 'finance'),
   feed('benzinga', 'Benzinga', 'https://www.benzinga.com/feed', 'https://www.benzinga.com/', 'finance'),
   // Reddit (e.g. r/wallstreetbets) is not possible: Reddit ended RSS on
   // 2026-11-13 and closed new API access on 2026-10-31.
