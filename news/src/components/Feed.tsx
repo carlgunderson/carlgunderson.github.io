@@ -54,34 +54,11 @@ const JustIn = ({ now }: { now: number }) => {
   )
 }
 
-const RefreshIcon = () => (
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"
-    />
-  </svg>
-)
+type FreshnessProps = { updatedAt: number | null | undefined; pending: boolean; now: number }
 
-type FreshnessProps = { updatedAt: number | null | undefined; pending: boolean; fetching: boolean; now: number; onRefresh: () => void }
-
-const Freshness = ({ updatedAt, pending, fetching, now, onRefresh }: FreshnessProps) => (
+const Freshness = ({ updatedAt, pending, now }: FreshnessProps) => (
   <div className="freshness">
     <span>{updatedAt ? timeAgo(updatedAt, now) : pending ? 'Loading…' : 'Waiting for first fetch'}</span>
-    <button
-      type="button"
-      className={`refresh${fetching ? ' spinning' : ''}`}
-      onClick={onRefresh}
-      disabled={fetching}
-      aria-label="Refresh"
-      title="Refresh"
-    >
-      <RefreshIcon />
-    </button>
   </div>
 )
 
@@ -189,7 +166,7 @@ export const Feed = (filters: FeedSearch) => {
     <main>
       <Tabs
         {...filters}
-        freshness={{ updatedAt, pending: q.isPending, fetching: q.isFetching, now, onRefresh: () => q.refetch() }}
+        freshness={{ updatedAt, pending: q.isPending, now }}
       />
 
       {!filters.category && !filters.type && !filters.source && !filters.q && <JustIn now={now} />}
