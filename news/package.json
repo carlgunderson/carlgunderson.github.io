@@ -19,7 +19,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply news --remote",
     "deploy": "pnpm build && wrangler deploy && pnpm db:migrate:remote",
     "dev:paige": "CLOUDFLARE_ENV=paige vite",
-    "deploy:paige": "CLOUDFLARE_ENV=paige pnpm build && wrangler deploy && wrangler d1 migrations apply paige-news --remote"
+    "deploy:paige": "CLOUDFLARE_ENV=paige pnpm build && wrangler deploy && wrangler d1 migrations apply paige-news --remote --env paige"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
