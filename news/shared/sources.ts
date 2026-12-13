@@ -311,6 +311,10 @@ const finance: Source[] = [
   feed('decrypt', 'Decrypt', 'https://decrypt.co/feed', 'https://decrypt.co/', 'finance'),
   feed('planet-money', 'Planet Money', 'https://feeds.npr.org/510289/podcast.xml', 'https://www.npr.org/podcasts/510289/planet-money', 'finance', 'audio'),
   feed('the-indicator', 'The Indicator', 'https://feeds.npr.org/510325/podcast.xml', 'https://www.npr.org/podcasts/510325/the-indicator-from-planet-money', 'finance', 'audio'),
+  // Short "XYZ jumps 8% after..." market blips; full stories need a subscription.
+  // The feed holds only ~7 items, so it keeps the default 15-minute polling.
+  paywalled('seeking-alpha-currents', 'Seeking Alpha Market Currents', 'https://seekingalpha.com/market_currents.xml', 'https://seekingalpha.com/market-news', 'finance'),
+  feed('benzinga', 'Benzinga', 'https://www.benzinga.com/feed', 'https://www.benzinga.com/', 'finance'),
   // Reddit (e.g. r/wallstreetbets) is not possible: Reddit ended RSS on
   // 2026-11-13 and closed new API access on 2026-10-31.
 ]
