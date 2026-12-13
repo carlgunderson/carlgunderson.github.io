@@ -35,6 +35,8 @@ export type Source = {
   paywalled?: boolean
   // Removed from the end of every title, e.g. ' - Reuters' on Google News feeds.
   titleSuffix?: string
+  // Not RSS: fetched through an API adapter in worker/apiSources.ts.
+  api?: 'finnhub-news'
   // Fetch at most this often. Default: DEFAULT_EVERY_MINUTES.
   everyMinutes?: number
   // Sub-filter within the YouTube tab.
@@ -314,6 +316,9 @@ const finance: Source[] = [
   // Short "XYZ jumps 8% after..." market blips; full stories need a subscription.
   // The feed holds only ~7 items, so it keeps the default 15-minute polling.
   paywalled('seeking-alpha-currents', 'Seeking Alpha Market Currents', 'https://seekingalpha.com/market_currents.xml', 'https://seekingalpha.com/market-news', 'finance'),
+  // Finnhub's market-wide wire (Reuters, CNBC, MarketWatch...), via the
+  // FINNHUB_API_KEY that also powers the watchlist.
+  { ...feed('finnhub-market-news', 'Market news (Finnhub)', 'https://finnhub.io/api/v1/news?category=general', 'https://finnhub.io/', 'finance'), api: 'finnhub-news' },
   feed('benzinga', 'Benzinga', 'https://www.benzinga.com/feed', 'https://www.benzinga.com/', 'finance'),
   // Reddit (e.g. r/wallstreetbets) is not possible: Reddit ended RSS on
   // 2026-11-13 and closed new API access on 2026-10-31.

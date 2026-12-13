@@ -1,4 +1,5 @@
 import { DEFAULT_EVERY_MINUTES, sources, type Source } from '../shared/sources'
+import { fetchApiSource } from './apiSources'
 import { parseFeed, type ParsedEntry } from './parse'
 
 const USER_AGENT = 'feed.carlgunderson.com/1.0 (personal feed reader)'
@@ -27,7 +28,8 @@ export const tidy = (source: Pick<Source, 'titleSuffix'>, e: ParsedEntry): Parse
   return { ...e, title, summary }
 }
 
-const fetchSource = async (source: Source, prev: Validators | null) => {
+const fetchSource = async (source: Source, prev: Validators | null, env: Env) => {
+  if (source.api) return { entries: (await fetchApiSource(source, env)).map(e => tidy(source, e)), validators: null }
   const res = await fetch(source.url, {
     headers: {
       'user-agent': USER_AGENT,
@@ -110,7 +112,7 @@ export const ingest = async (env: Env, now = Date.now()) => {
   const results = await Promise.allSettled(
     batch.map(async source => {
       try {
-        const { entries, validators } = await fetchSource(source, prev.get(source.id) ?? null)
+        const { entries, validators } = await fetchSource(source, prev.get(source.id) ?? null, env)
         if (entries) written += await storeEntries(DB, source, entries, now, retentionMs)
         const state = await DB.prepare(
           `INSERT INTO source_state (source_id, last_attempt, last_success, last_error, item_count, etag, last_modified)
