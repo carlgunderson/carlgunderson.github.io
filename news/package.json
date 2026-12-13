@@ -1,7 +1,7 @@
 {
   "name": "news",
   "version": "0.1.0",
-  "description": "feed.carlgunderson.com: daily current-events aggregator and reader",
+  "description": "feed.carlgunderson.com (CarlNews) and paige.carlgunderson.com (PaigeNews): feed aggregators and readers",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.5",
@@ -17,7 +17,9 @@
     "cf-typegen": "wrangler types worker/worker-configuration.d.ts",
     "db:migrate:local": "wrangler d1 migrations apply news --local",
     "db:migrate:remote": "wrangler d1 migrations apply news --remote",
-    "deploy": "pnpm build && wrangler deploy && pnpm db:migrate:remote"
+    "deploy": "pnpm build && wrangler deploy && pnpm db:migrate:remote",
+    "dev:paige": "CLOUDFLARE_ENV=paige vite",
+    "deploy:paige": "CLOUDFLARE_ENV=paige pnpm build && wrangler deploy && wrangler d1 migrations apply paige-news --remote"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

@@ -391,3 +391,35 @@ a { color: inherit; }
 .watch-head .mover-ticker { font-size: 15px; }
 .watch-price { font-size: 14px; color: var(--muted); }
 .watch .mover-change { font-size: 13px; }
+
+/* PaigeNews: linen, plum and dusty rose, a softer masthead. */
+
+[data-instance='paige'] {
+  --bg: #f6f0ea;
+  --fg: #2b2228;
+  --muted: #74656d;
+  --faint: #978790;
+  --line: #e6dbd3;
+  --card: #fffaf6;
+  --accent: #9c5b6e;
+  --chip: #eee3db;
+  --visited: #85767e;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-instance='paige'] {
+    --bg: #1d1a1f;
+    --fg: #efe6ea;
+    --muted: #b3a3ab;
+    --faint: #85767e;
+    --line: #322c33;
+    --card: #252127;
+    --accent: #dc9fb2;
+    --chip: #2c272e;
+    --visited: #998a92;
+  }
+}
+
+[data-instance='paige'] .masthead { border-bottom: 1px solid var(--accent); box-shadow: 0 3px 0 -2px var(--accent); }
+[data-instance='paige'] .brand { font-style: italic; font-weight: 600; letter-spacing: -0.01em; }
+[data-instance='paige'] .brand::after { content: ' \263E'; font-style: normal; font-size: 0.6em; color: var(--accent); vertical-align: 0.35em; }

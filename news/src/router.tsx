@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
 import { isCategory, isItemType, isTopic, type Category, type ItemType, type Topic } from '../shared/sources'
+import { instance } from '../shared/instance'
 import { Feed } from './components/Feed'
 import { Sources } from './components/Sources'
 import { Watchlist } from './components/Watchlist'
@@ -7,9 +8,9 @@ import { Watchlist } from './components/Watchlist'
 const Root = () => (
   <div className="app">
     <header className="masthead">
-      <Link to="/" search={{}} className="brand">CarlNews</Link>
+      <Link to="/" search={{}} className="brand">{instance.name}</Link>
       <nav className="masthead-links">
-        <Link to="/watchlist">Watchlist</Link>
+        {instance.markets && <Link to="/watchlist">Watchlist</Link>}
         <Link to="/sources">Sources</Link>
         <a href="/feed.xml">RSS</a>
       </nav>
