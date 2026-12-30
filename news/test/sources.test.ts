@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_EVERY_MINUTES, sourcesByInstance } from '../shared/sources'
+import { DEFAULT_EVERY_MINUTES, sourcesByInstance, toCategory } from '../shared/sources'
 import { instanceById } from '../shared/instance'
 
 describe.each(Object.entries(sourcesByInstance))('%s sources', (_, sources) => {
@@ -16,6 +16,12 @@ describe.each(Object.entries(sourcesByInstance))('%s sources', (_, sources) => {
     const perHour = sources.reduce((n, s) => n + 60 / (s.everyMinutes ?? DEFAULT_EVERY_MINUTES), 0)
     expect(perHour).toBeLessThan(480 * 0.9)
   })
+})
+
+it('maps merged categories and rejects unknown ones', () => {
+  expect(['world', 'dev', 'ai', 'finance', 'spirit'].map(toCategory)).toEqual(['breaking', 'tech', 'tech', 'finance', 'spirit'])
+  expect(toCategory('toString')).toBeUndefined()
+  expect(toCategory(null)).toBeUndefined()
 })
 
 // Every instance shares the account's 100k D1 writes/day.

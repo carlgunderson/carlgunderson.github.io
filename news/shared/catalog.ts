@@ -15,9 +15,6 @@ export type ItemType = keyof typeof itemTypes
 export const categories = {
   breaking: 'Top stories',
   tech: 'Tech',
-  dev: 'Dev',
-  ai: 'AI',
-  world: 'Current events',
   finance: 'Finance',
   channels: 'YouTube',
   ideas: 'Ideas',
@@ -30,6 +27,10 @@ export const categories = {
 } as const
 
 export type Category = keyof typeof categories
+
+// Categories that were merged away. Old links, bookmarks and cached app
+// versions still send them.
+export const mergedCategories: Record<string, Category> = { world: 'breaking', dev: 'tech', ai: 'tech' }
 
 export type Source = {
   id: string

@@ -1,5 +1,5 @@
 import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
-import { isCategory, isItemType, isTopic, type Category, type ItemType, type Topic } from '../shared/sources'
+import { isItemType, isTopic, toCategory, type Category, type ItemType, type Topic } from '../shared/sources'
 import { instance } from '../shared/instance'
 import { Feed } from './components/Feed'
 import { Sources } from './components/Sources'
@@ -27,7 +27,7 @@ const feedRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   validateSearch: (s: Record<string, unknown>): FeedSearch => ({
-    category: isCategory(s.category) ? s.category : undefined,
+    category: toCategory(s.category),
     type: isItemType(s.type) ? s.type : undefined,
     source: typeof s.source === 'string' && s.source ? s.source : undefined,
     q: typeof s.q === 'string' && s.q.trim() ? s.q : undefined,

@@ -105,7 +105,6 @@ const youtubeChannels: Source[] = [
   youtube('yt-kurt-caz', 'Kurt Caz', 'UC29vLPlafHcsqZu3L-Rk_pA', 'sports'),
   youtube('yt-dunkademics-official', 'Dunkademics Official', 'UCJJdLK4NpV4jMuMjOzJKe0A', 'sports'),
   youtube('yt-faraway-village', 'Faraway Village', 'UCR663pmUEI0fZuwof_UIY-g', 'sports'),
-  youtube('yt-nba', 'NBA', 'UCWJ2lWNubArHWmf3FIHbfcQ', 'sports'),
   youtube('yt-luna-wolf-sanctuary', 'Luna Wolf Sanctuary', 'UCWdyY1nlmbR19Ix7cjuaNsQ', 'science'),
   youtube('yt-fearless-and-far', 'Fearless & Far', 'UC_DmOS_FBvO4H27U7X0OtRg', 'sports'),
   youtube('yt-red-bull', 'Red Bull', 'UCblfuW_4rakIf2h6aqANefA', 'sports'),
@@ -171,7 +170,7 @@ const geopolitics: Source[] = [
     url: 'https://responsiblestatecraft.org/feed/',
     homepage: 'https://responsiblestatecraft.org/',
     type: 'article',
-    category: 'world',
+    category: 'breaking',
   },
   {
     id: 'war-on-the-rocks',
@@ -179,7 +178,7 @@ const geopolitics: Source[] = [
     url: 'https://warontherocks.com/feed/',
     homepage: 'https://warontherocks.com/',
     type: 'article',
-    category: 'world',
+    category: 'breaking',
   },
   {
     id: 'the-diplomat',
@@ -187,7 +186,7 @@ const geopolitics: Source[] = [
     url: 'https://thediplomat.com/feed/',
     homepage: 'https://thediplomat.com/',
     type: 'article',
-    category: 'world',
+    category: 'breaking',
   },
 ]
 
@@ -199,7 +198,7 @@ const usPolitics: Source[] = [
     url: 'https://www.propublica.org/feeds/propublica/main',
     homepage: 'https://www.propublica.org/',
     type: 'article',
-    category: 'world',
+    category: 'breaking',
   },
   {
     id: 'the-intercept',
@@ -207,7 +206,7 @@ const usPolitics: Source[] = [
     url: 'https://theintercept.com/feed/?rss',
     homepage: 'https://theintercept.com/',
     type: 'article',
-    category: 'world',
+    category: 'breaking',
   },
   {
     id: 'the-dispatch',
@@ -215,7 +214,7 @@ const usPolitics: Source[] = [
     url: 'https://thedispatch.com/feed/',
     homepage: 'https://thedispatch.com/',
     type: 'article',
-    category: 'world',
+    category: 'breaking',
   },
 ]
 
@@ -243,7 +242,7 @@ const finance: Source[] = [
   // 2026-11-13 and closed new API access on 2026-10-31.
 ]
 
-// Stretch goal: fast-moving top stories. Anything here also feeds the
+// Fast-moving top stories. Articles in this category also feed the
 // "Just in" strip, which shows items from the last hour.
 const breaking: Source[] = [
   {
@@ -267,28 +266,28 @@ const breaking: Source[] = [
 // Web development, JavaScript/TypeScript ecosystem. Primary sources
 // (project blogs) plus the curated weeklies that summarize the rest.
 const dev: Source[] = [
-  feed('javascript-weekly', 'JavaScript Weekly', 'https://cprss.s3.amazonaws.com/javascriptweekly.com.xml', 'https://javascriptweekly.com/', 'dev'),
-  feed('node-weekly', 'Node Weekly', 'https://cprss.s3.amazonaws.com/nodeweekly.com.xml', 'https://nodeweekly.com/', 'dev'),
-  feed('frontend-focus', 'Frontend Focus', 'https://cprss.s3.amazonaws.com/frontendfoc.us.xml', 'https://frontendfoc.us/', 'dev'),
-  feed('typescript-blog', 'TypeScript blog', 'https://devblogs.microsoft.com/typescript/feed/', 'https://devblogs.microsoft.com/typescript/', 'dev'),
-  feed('react-blog', 'React blog', 'https://react.dev/rss.xml', 'https://react.dev/blog', 'dev'),
-  feed('vite-blog', 'Vite blog', 'https://vite.dev/blog.rss', 'https://vite.dev/blog', 'dev'),
-  feed('deno-blog', 'Deno blog', 'https://deno.com/feed', 'https://deno.com/blog', 'dev'),
-  feed('bun-blog', 'Bun blog', 'https://bun.sh/rss.xml', 'https://bun.sh/blog', 'dev'),
-  feed('chrome-developers', 'Chrome for Developers', 'https://developer.chrome.com/static/blog/feed.xml', 'https://developer.chrome.com/blog', 'dev'),
-  feed('web-dev', 'web.dev', 'https://web.dev/static/blog/feed.xml', 'https://web.dev/blog', 'dev'),
-  feed('smashing', 'Smashing Magazine', 'https://www.smashingmagazine.com/feed/', 'https://www.smashingmagazine.com/', 'dev'),
-  feed('lobsters-js', 'Lobsters: javascript', 'https://lobste.rs/t/javascript.rss', 'https://lobste.rs/t/javascript', 'dev'),
+  feed('javascript-weekly', 'JavaScript Weekly', 'https://cprss.s3.amazonaws.com/javascriptweekly.com.xml', 'https://javascriptweekly.com/', 'tech'),
+  feed('node-weekly', 'Node Weekly', 'https://cprss.s3.amazonaws.com/nodeweekly.com.xml', 'https://nodeweekly.com/', 'tech'),
+  feed('frontend-focus', 'Frontend Focus', 'https://cprss.s3.amazonaws.com/frontendfoc.us.xml', 'https://frontendfoc.us/', 'tech'),
+  feed('typescript-blog', 'TypeScript blog', 'https://devblogs.microsoft.com/typescript/feed/', 'https://devblogs.microsoft.com/typescript/', 'tech'),
+  feed('react-blog', 'React blog', 'https://react.dev/rss.xml', 'https://react.dev/blog', 'tech'),
+  feed('vite-blog', 'Vite blog', 'https://vite.dev/blog.rss', 'https://vite.dev/blog', 'tech'),
+  feed('deno-blog', 'Deno blog', 'https://deno.com/feed', 'https://deno.com/blog', 'tech'),
+  feed('bun-blog', 'Bun blog', 'https://bun.sh/rss.xml', 'https://bun.sh/blog', 'tech'),
+  feed('chrome-developers', 'Chrome for Developers', 'https://developer.chrome.com/static/blog/feed.xml', 'https://developer.chrome.com/blog', 'tech'),
+  feed('web-dev', 'web.dev', 'https://web.dev/static/blog/feed.xml', 'https://web.dev/blog', 'tech'),
+  feed('smashing', 'Smashing Magazine', 'https://www.smashingmagazine.com/feed/', 'https://www.smashingmagazine.com/', 'tech'),
+  feed('lobsters-js', 'Lobsters: javascript', 'https://lobste.rs/t/javascript.rss', 'https://lobste.rs/t/javascript', 'tech'),
 ]
 
 // Open-source LLMs and the practitioners who track them.
 const ai: Source[] = [
-  feed('hugging-face', 'Hugging Face blog', 'https://huggingface.co/blog/feed.xml', 'https://huggingface.co/blog', 'ai'),
-  feed('simon-willison', 'Simon Willison', 'https://simonwillison.net/atom/everything/', 'https://simonwillison.net/', 'ai'),
-  feed('latent-space', 'Latent Space', 'https://www.latent.space/feed', 'https://www.latent.space/', 'ai'),
-  feed('interconnects', 'Interconnects', 'https://www.interconnects.ai/feed', 'https://www.interconnects.ai/', 'ai'),
-  feed('ahead-of-ai', 'Ahead of AI (Sebastian Raschka)', 'https://magazine.sebastianraschka.com/feed', 'https://magazine.sebastianraschka.com/', 'ai'),
-  feed('lobsters-ai', 'Lobsters: ai', 'https://lobste.rs/t/ai.rss', 'https://lobste.rs/t/ai', 'ai'),
+  feed('hugging-face', 'Hugging Face blog', 'https://huggingface.co/blog/feed.xml', 'https://huggingface.co/blog', 'tech'),
+  feed('simon-willison', 'Simon Willison', 'https://simonwillison.net/atom/everything/', 'https://simonwillison.net/', 'tech'),
+  feed('latent-space', 'Latent Space', 'https://www.latent.space/feed', 'https://www.latent.space/', 'tech'),
+  feed('interconnects', 'Interconnects', 'https://www.interconnects.ai/feed', 'https://www.interconnects.ai/', 'tech'),
+  feed('ahead-of-ai', 'Ahead of AI (Sebastian Raschka)', 'https://magazine.sebastianraschka.com/feed', 'https://magazine.sebastianraschka.com/', 'tech'),
+  feed('lobsters-ai', 'Lobsters: ai', 'https://lobste.rs/t/ai.rss', 'https://lobste.rs/t/ai', 'tech'),
 ]
 
 // Paywalled outlets: their public feeds carry headlines and summaries.
@@ -296,10 +295,10 @@ const ai: Source[] = [
 const premium: Source[] = [
   paywalled('nyt', 'The New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', 'https://www.nytimes.com/', 'breaking'),
   paywalled('wsj-world', 'WSJ World', 'https://feeds.content.dowjones.io/public/rss/RSSWorldNews', 'https://www.wsj.com/world', 'breaking'),
-  paywalled('washington-post', 'The Washington Post: Politics', 'https://feeds.washingtonpost.com/rss/politics', 'https://www.washingtonpost.com/politics/', 'world'),
-  paywalled('the-atlantic', 'The Atlantic', 'https://www.theatlantic.com/feed/all/', 'https://www.theatlantic.com/', 'world'),
-  paywalled('new-yorker', 'The New Yorker', 'https://www.newyorker.com/feed/news', 'https://www.newyorker.com/news', 'world'),
-  paywalled('foreign-affairs', 'Foreign Affairs', 'https://www.foreignaffairs.com/rss.xml', 'https://www.foreignaffairs.com/', 'world'),
+  paywalled('washington-post', 'The Washington Post: Politics', 'https://feeds.washingtonpost.com/rss/politics', 'https://www.washingtonpost.com/politics/', 'breaking'),
+  paywalled('the-atlantic', 'The Atlantic', 'https://www.theatlantic.com/feed/all/', 'https://www.theatlantic.com/', 'breaking'),
+  paywalled('new-yorker', 'The New Yorker', 'https://www.newyorker.com/feed/news', 'https://www.newyorker.com/news', 'breaking'),
+  paywalled('foreign-affairs', 'Foreign Affairs', 'https://www.foreignaffairs.com/rss.xml', 'https://www.foreignaffairs.com/', 'breaking'),
   paywalled('wsj-markets', 'WSJ Markets', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain', 'https://www.wsj.com/finance', 'finance'),
   paywalled('bloomberg-markets', 'Bloomberg Markets', 'https://www.bloomberg.com/feeds/markets/news.rss', 'https://www.bloomberg.com/markets', 'finance'),
   paywalled('ft', 'Financial Times', 'https://www.ft.com/rss/home', 'https://www.ft.com/', 'finance'),
@@ -327,19 +326,19 @@ const reuters: Source[] = [
 // Not available as feeds: Fireship's newsletter, The Rundown by Public, dub.
 // ---------------------------------------------------------------------------
 const weeklies: Source[] = [
-  feed('react-status', 'React Status', 'https://react.statuscode.com/rss', 'https://react.statuscode.com/', 'dev'),
-  feed('css-weekly', 'CSS Weekly', 'https://css-weekly.com/feed/', 'https://css-weekly.com/', 'dev'),
-  feed('josh-comeau', 'Josh W. Comeau', 'https://www.joshwcomeau.com/rss.xml', 'https://www.joshwcomeau.com/', 'dev'),
-  feed('high-growth-engineer', 'High Growth Engineer', 'https://read.highgrowthengineer.com/feed', 'https://read.highgrowthengineer.com/', 'dev'),
-  feed('posthog-build-mode', 'build mode by PostHog', 'https://newsletter.posthog.com/feed', 'https://newsletter.posthog.com/', 'dev'),
-  feed('posthog-blog', 'PostHog blog', 'https://posthog.com/rss.xml', 'https://posthog.com/blog', 'dev'),
-  feed('linear-changelog', 'Linear changelog', 'https://linear.app/rss/changelog.xml', 'https://linear.app/changelog', 'dev'),
-  feed('clerk-changelog', 'Clerk changelog', 'https://clerk.com/changelog/rss.xml', 'https://clerk.com/changelog', 'dev'),
-  feed('vercel-news', 'Vercel', 'https://vercel.com/atom', 'https://vercel.com/blog', 'dev'),
-  feed('ngrok-blog', 'ngrok blog', 'https://ngrok.com/blog/rss.xml', 'https://ngrok.com/blog', 'dev'),
+  feed('react-status', 'React Status', 'https://react.statuscode.com/rss', 'https://react.statuscode.com/', 'tech'),
+  feed('css-weekly', 'CSS Weekly', 'https://css-weekly.com/feed/', 'https://css-weekly.com/', 'tech'),
+  feed('josh-comeau', 'Josh W. Comeau', 'https://www.joshwcomeau.com/rss.xml', 'https://www.joshwcomeau.com/', 'tech'),
+  feed('high-growth-engineer', 'High Growth Engineer', 'https://read.highgrowthengineer.com/feed', 'https://read.highgrowthengineer.com/', 'tech'),
+  feed('posthog-build-mode', 'build mode by PostHog', 'https://newsletter.posthog.com/feed', 'https://newsletter.posthog.com/', 'tech'),
+  feed('posthog-blog', 'PostHog blog', 'https://posthog.com/rss.xml', 'https://posthog.com/blog', 'tech'),
+  feed('linear-changelog', 'Linear changelog', 'https://linear.app/rss/changelog.xml', 'https://linear.app/changelog', 'tech'),
+  feed('clerk-changelog', 'Clerk changelog', 'https://clerk.com/changelog/rss.xml', 'https://clerk.com/changelog', 'tech'),
+  feed('vercel-news', 'Vercel', 'https://vercel.com/atom', 'https://vercel.com/blog', 'tech'),
+  feed('ngrok-blog', 'ngrok blog', 'https://ngrok.com/blog/rss.xml', 'https://ngrok.com/blog', 'tech'),
   feed('no-mercy-no-malice', 'No Mercy / No Malice', 'https://www.profgalloway.com/feed/', 'https://www.profgalloway.com/', 'finance'),
   feed('prof-g-media', 'Prof G Media', 'https://profgmedia.substack.com/feed', 'https://www.profgmedia.com/', 'finance'),
-  feed('good-news-network', 'Good News Network', 'https://www.goodnewsnetwork.org/feed/', 'https://www.goodnewsnetwork.org/', 'world'),
+  feed('good-news-network', 'Good News Network', 'https://www.goodnewsnetwork.org/feed/', 'https://www.goodnewsnetwork.org/', 'breaking'),
   feed('yung-pueblo', 'Elevate with Yung Pueblo', 'https://yungpueblo.substack.com/feed', 'https://yungpueblo.substack.com/', 'ideas'),
 ].map(weekly)
 
@@ -357,16 +356,16 @@ const podcasts: Source[] = [
   podcast('pod-huberman', 'Huberman Lab', 'https://feeds.megaphone.fm/hubermanlab', 'https://www.hubermanlab.com/', 'ideas'),
   podcast('pod-startalk', 'StarTalk', 'https://feeds.simplecast.com/4T39_jAj', 'https://startalkmedia.com/', 'ideas'),
   podcast('pod-on-purpose', 'On Purpose with Jay Shetty', 'https://feeds.megaphone.fm/on-purpose', 'https://jayshettypodcast.com/', 'ideas'),
-  podcast('pod-weekly-show', 'The Weekly Show with Jon Stewart', 'https://feeds.megaphone.fm/BVLLC2163264914', 'https://www.youtube.com/@weeklyshowpodcast', 'world'),
-  podcast('pod-majority-report', 'The Majority Report', 'https://majorityfm.libsyn.com/rss', 'https://majority.fm/', 'world'),
-  podcast('pod-breaking-points', 'Breaking Points', 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/e7fd5ae7-7621-4e41-9b85-b0ab0164b634/4c1a5135-4197-47c9-b19b-b0ab0164b667/podcast.rss', 'https://breakingpoints.com/', 'world'),
-  podcast('pod-secular-talk', 'Secular Talk', 'https://rss.buzzsprout.com/2035634.rss', 'https://www.youtube.com/@SecularTalk', 'world'),
+  podcast('pod-weekly-show', 'The Weekly Show with Jon Stewart', 'https://feeds.megaphone.fm/BVLLC2163264914', 'https://www.youtube.com/@weeklyshowpodcast', 'breaking'),
+  podcast('pod-majority-report', 'The Majority Report', 'https://majorityfm.libsyn.com/rss', 'https://majority.fm/', 'breaking'),
+  podcast('pod-breaking-points', 'Breaking Points', 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/e7fd5ae7-7621-4e41-9b85-b0ab0164b634/4c1a5135-4197-47c9-b19b-b0ab0164b667/podcast.rss', 'https://breakingpoints.com/', 'breaking'),
+  podcast('pod-secular-talk', 'Secular Talk', 'https://rss.buzzsprout.com/2035634.rss', 'https://www.youtube.com/@SecularTalk', 'breaking'),
   // From Carl's Spotify library (2026-12-12).
-  podcast('pod-gavin-newsom', 'This is Gavin Newsom', 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/6160fe69-db2d-426f-9e1e-b28f000b218b/3fc5a719-fb02-45e8-9018-b28f000b2b45/podcast.rss', 'https://www.iheart.com/podcast/this-is-gavin-newsom/', 'world'),
+  podcast('pod-gavin-newsom', 'This is Gavin Newsom', 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/6160fe69-db2d-426f-9e1e-b28f000b218b/3fc5a719-fb02-45e8-9018-b28f000b2b45/podcast.rss', 'https://www.iheart.com/podcast/this-is-gavin-newsom/', 'breaking'),
   podcast('pod-gtmnow', 'The GTMnow Podcast', 'https://rss.buzzsprout.com/2090897.rss', 'https://gtmnow.com/', 'finance'),
   podcast('pod-club-random', 'Club Random with Bill Maher', 'https://rss.pdrl.fm/f10906/feeds.megaphone.fm/MCI6910680963', 'https://clubrandom.com/', 'ideas'),
   // Unverified: the directory match is titled "Professor Jiang, No Ads".
-  podcast('pod-predictive-history', 'Predictive History', 'https://anchor.fm/s/1112dd5b8/podcast/rss', 'https://www.youtube.com/@PredictiveHistory', 'world'),
+  podcast('pod-predictive-history', 'Predictive History', 'https://anchor.fm/s/1112dd5b8/podcast/rss', 'https://www.youtube.com/@PredictiveHistory', 'breaking'),
 ].map(weekly)
 
 export const carlSources: Source[] = [...reuters, ...breaking, ...tech, ...dev, ...ai, ...geopolitics, ...usPolitics, ...finance, ...premium, ...weeklies, ...podcasts, ...youtubeChannels]
