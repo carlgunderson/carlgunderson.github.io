@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <title>TED</title>
+  <entry>
+    <id>yt:video:VIDEO123</id>
+    <yt:videoId>VIDEO123</yt:videoId>
+    <title>A talk about ideas</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=VIDEO123"/>
+    <published>2026-12-11T18:00:00+00:00</published>
+    <updated>2026-12-12T01:00:00+00:00</updated>
+    <media:group>
+      <media:title>A talk about ideas</media:title>
+      <media:content url="https://www.youtube.com/v/VIDEO123?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://i4.ytimg.com/vi/VIDEO123/hqdefault.jpg" width="480" height="360"/>
+      <media:description>Ideas worth spreading.</media:description>
+    </media:group>
+  </entry>
+</feed>

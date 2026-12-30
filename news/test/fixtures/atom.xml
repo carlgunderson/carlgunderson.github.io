@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom example</title>
+  <entry>
+    <title type="html">Release &lt;v2&gt;</title>
+    <link rel="self" href="https://example.org/self"/>
+    <link rel="alternate" type="text/html" href="https://example.org/post"/>
+    <id>urn:uuid:1</id>
+    <updated>2026-12-10T10:00:00Z</updated>
+    <summary type="html">&lt;p&gt;Short summary&lt;/p&gt;</summary>
+  </entry>
+</feed>
