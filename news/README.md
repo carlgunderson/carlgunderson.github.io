@@ -5,7 +5,9 @@ Personal daily current-events reader. One Cloudflare Worker:
 - **Cron** (every 5 min) fetches up to 40 due sources per run, longest-waiting first (news every 15 min, YouTube hourly), from [`shared/sources.ts`](shared/sources.ts), parses RSS/Atom/RDF, dedupes, and stores 7 days of items in **D1**.
 - **API**: `GET /api/items?category=&type=&source=&cursor=&limit=`, `GET /api/sources`, `GET /api/img/<itemId>` (serves the item's feed image same-origin; only URLs stored on items, edge-cached).
 - Images come only from the feed itself (media tags, enclosures, or the first real `<img>` in the item HTML). No article scraping.
-- Fetches use conditional GET (ETag / Last-Modified), so unchanged feeds answer 304.
+- Fetches use conditional GET (ETag / Last-Modified), so unchanged feeds answer 304. Feeds that never do are skipped when the body is byte-identical to the last one.
+- Items are deduped per source by guid, then by link when the guid is new. YouTube Shorts are skipped.
+- The All tab takes the newest item of each category in turn, page by page, so high-volume sources don't bury the rest. `/feed.xml`, search and every other tab are newest first.
 - **`/feed.xml`**: combined RSS of the latest 100 items, for any RSS reader.
 - **Reader**: React + TanStack Router + TanStack Query, installable PWA. Same-origin only, no third-party requests, cookies or scripts, strict CSP, so it works in privacy-hardened browsers like Dia.
 

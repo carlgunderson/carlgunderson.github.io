@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { categories, itemTypes, sourceById, sources, topics, type Category, type ItemType, type Topic } from '../../shared/sources'
 import type { Item } from '../../shared/types'
 import { itemsQuery, justInQuery } from '../api'
+import { blend, isMixed } from '../blend'
 import type { FeedSearch } from '../router'
 import { dayLabel, timeAgo } from '../time'
 import { ItemRow } from './ItemRow'
@@ -159,7 +160,11 @@ export const Feed = (filters: FeedSearch) => {
     return () => io.disconnect()
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
-  const items = q.data?.pages.flatMap(p => p.items) ?? []
+  // Blend page by page (and day by day), so loading more never reorders
+  // what is already on screen.
+  const items = q.data?.pages.flatMap(p =>
+    isMixed(filters) ? groupByDay(p.items, now).flatMap(g => blend(g.items)) : p.items,
+  ) ?? []
   const updatedAt = q.data?.pages[0]?.updatedAt
 
   return (

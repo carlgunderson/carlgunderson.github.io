@@ -1,4 +1,4 @@
-import { isCategory, isItemType, isTopic, sources, sourceById } from '../shared/sources'
+import { isItemType, isTopic, sources, sourceById, toCategory } from '../shared/sources'
 import type { MarketsResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
 import { itemImage, lastIngest, listItems, sourceStates } from './db'
 import { renderRss } from './feed'
@@ -109,11 +109,11 @@ export default {
         await refreshIfStale(env, ctx)
         const q = url.searchParams
         const source = q.get('source')
-        const category = q.get('category')
+        const category = toCategory(q.get('category'))
         const type = q.get('type')
         const topic = q.get('topic')
         if (source && !sourceById.has(source)) return json({ error: 'unknown source' }, 0)
-        if (category && !isCategory(category)) return json({ error: 'unknown category' }, 0)
+        if (q.get('category') && !category) return json({ error: 'unknown category' }, 0)
         if (type && !isItemType(type)) return json({ error: 'unknown type' }, 0)
         if (topic && !isTopic(topic)) return json({ error: 'unknown topic' }, 0)
         const sourceIds = source || category || type || topic

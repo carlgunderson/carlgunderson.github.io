@@ -128,6 +128,12 @@ export const unwrapLink = (link: string) => {
   return target && /^https?:\/\//.test(target) ? target : link
 }
 
+// YouTube feeds link Shorts as /shorts/<id> and regular videos as /watch?v=<id>.
+export const isShort = (link: string) => {
+  const u = URL.parse(link)
+  return !!u && /(^|\.)youtube\.com$/.test(u.hostname) && u.pathname.startsWith('/shorts/')
+}
+
 export const parseFeed = (xml: string): ParsedEntry[] => {
   const doc = parser.parse(xml) as Node
   const rss = doc.rss as Node | undefined

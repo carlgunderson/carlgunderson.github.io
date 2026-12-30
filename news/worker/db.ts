@@ -58,8 +58,10 @@ export const listItems = async (
   const params: (string | number)[] = []
   if (sourceIds) {
     if (!sourceIds.length) return { items: [], nextCursor: null, updatedAt: await lastSuccess(db) }
-    where.push(`source_id IN (${sourceIds.map(() => '?').join(', ')})`)
-    params.push(...sourceIds)
+    // One JSON parameter: D1 allows 100 bound parameters per query, and the
+    // YouTube tab alone has nearly that many sources.
+    where.push('source_id IN (SELECT value FROM json_each(?))')
+    params.push(JSON.stringify(sourceIds))
   }
   // Plain LIKE over a week of items: no extra index or FTS table, so search
   // costs D1 reads only, never writes. Every word must match.
