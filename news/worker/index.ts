@@ -3,6 +3,7 @@ import type { MarketsResponse, SourcesResponse, WatchlistResponse } from '../sha
 import { itemImage, lastIngest, listItems, sourceStates } from './db'
 import { renderRss } from './feed'
 import { DAILY_WRITE_BUDGET, ingest, writesToday } from './ingest'
+import { readArticle } from './read'
 import { latestMovers, refreshMovers } from './markets'
 import { lastWatchlistFetch, readWatchlist, refreshWatchlist } from './watchlist'
 
@@ -15,6 +16,8 @@ const MOVERS_CRON = '15 22 * * 1-5'
 const WATCHLIST_CRON = '5-59/15 * * * *'
 // Thumbnails render at most 160 CSS px wide; 2x for retina.
 const THUMB_WIDTH = 320
+// Lead image on the reader page, asked for with ?w=1440.
+const LEAD_WIDTH = 1440
 
 
 const json = (body: unknown, maxAge = 60) =>
@@ -35,6 +38,7 @@ const proxyImage = async (req: Request, env: Env, ctx: ExecutionContext, id: str
   const src = await itemImage(env.DB, id)
   const target = src ? URL.parse(src) : null
   if (!target || !/^https?:$/.test(target.protocol)) return new Response('Not found', { status: 404 })
+  const width = new URL(req.url).searchParams.get('w') === String(LEAD_WIDTH) ? LEAD_WIDTH : THUMB_WIDTH
   const headers = { accept: 'image/avif,image/webp,image/*;q=0.8' }
   // Resize to thumbnail size with Cloudflare Images transformations (free
   // plan: 5,000 unique transformations/month, enable on the zone). If they
@@ -42,7 +46,7 @@ const proxyImage = async (req: Request, env: Env, ctx: ExecutionContext, id: str
   const resized = await fetch(target, {
     headers,
     signal: AbortSignal.timeout(10_000),
-    cf: { image: { width: THUMB_WIDTH, fit: 'scale-down', format: 'webp', quality: 75 } },
+    cf: { image: { width, fit: 'scale-down', format: 'webp', quality: 75 } },
   }).catch(() => null)
   const upstream = resized?.ok && resized.headers.get('content-type')?.startsWith('image/')
     ? resized
@@ -103,6 +107,9 @@ export default {
     if (img) return proxyImage(req, env, ctx, img[1])
     const logo = url.pathname.match(/^\/api\/logo\/([a-z0-9-]{1,64})$/)
     if (logo) return proxyLogo(req, ctx, logo[1])
+
+    const read = url.pathname.match(/^\/api\/read\/([0-9a-f]{24})$/)
+    if (read) return readArticle(req, env, ctx, read[1])
 
     switch (url.pathname) {
       case '/api/items': {

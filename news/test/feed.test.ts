@@ -17,6 +17,8 @@ describe('renderRss', () => {
         summary: 'Quote "this"',
         image: null,
         paywalled: false,
+        readable: false,
+        words: null,
         publishedAt: Date.parse('2026-12-12T12:00:00Z'),
       }],
       'https://feed.carlgunderson.com',
@@ -47,7 +49,7 @@ describe('itemId', () => {
 })
 
 describe('tidy', () => {
-  const e = { guid: null, link: 'https://x', image: null, publishedAt: null }
+  const e = { guid: null, link: 'https://x', image: null, publishedAt: null, content: null }
   it('strips the title suffix and drops summaries that repeat the headline', () => {
     expect(tidy({ titleSuffix: ' - Reuters' }, { ...e, title: 'Markets fall - Reuters', summary: 'Markets fall Reuters' }))
       .toMatchObject({ title: 'Markets fall', summary: null })

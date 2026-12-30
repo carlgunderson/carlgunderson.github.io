@@ -9,6 +9,8 @@ export type ParsedEntry = {
   summary: string | null
   image: string | null
   publishedAt: number | null
+  // Longest HTML body the feed carries, untrusted.
+  content: string | null
 }
 
 const parser = new XMLParser({
@@ -72,6 +74,9 @@ export const cleanText = (s: string | null, max?: number): string | null => {
   if (!out) return null
   return max && out.length > max ? `${out.slice(0, max - 1).trimEnd()}…` : out
 }
+
+const longest = (...bodies: (string | null)[]) =>
+  bodies.reduce((a, b) => ((b?.length ?? 0) > (a?.length ?? 0) ? b : a), null)
 
 const toTime = (s: string | null) => {
   if (!s) return null
@@ -156,6 +161,7 @@ export const parseFeed = (xml: string): ParsedEntry[] => {
         summary: cleanText(text(n.description) ?? text(n['itunes:summary']) ?? text(n['content:encoded']), 400),
         image: firstImage(n, text(n.description), text(n['content:encoded'])),
         publishedAt: toTime(text(n.pubDate) ?? text(n['dc:date']) ?? text(n.published)),
+        content: longest(text(n['content:encoded']), text(n.description)),
       }]
     })
   }
@@ -174,6 +180,7 @@ export const parseFeed = (xml: string): ParsedEntry[] => {
       ),
       image: firstImage(n, text(n.content), text(n.summary)),
       publishedAt: toTime(text(n.published) ?? text(n.updated)),
+      content: longest(text(n.content), text(n.summary)),
     }]
   })
 }

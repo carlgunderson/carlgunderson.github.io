@@ -6,7 +6,7 @@ import type { ParsedEntry } from '../worker/parse'
 const DAY = 86_400_000
 const now = 100 * DAY
 const entry = (i: number, publishedAt: number | null): ParsedEntry =>
-  ({ guid: `g${i}`, title: `t${i}`, link: `https://x/${i}`, summary: null, image: null, publishedAt })
+  ({ guid: `g${i}`, title: `t${i}`, link: `https://x/${i}`, summary: null, image: null, publishedAt, content: null })
 
 describe('recentEntries', () => {
   it('drops entries past retention and caps at the 50 newest', () => {

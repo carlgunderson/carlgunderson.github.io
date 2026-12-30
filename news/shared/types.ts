@@ -11,7 +11,18 @@ export type Item = {
   // Same-origin proxy path (/api/img/<id>) when the feed supplied an image.
   image: string | null
   paywalled: boolean
+  // The reader page is likely to have the full text.
+  readable: boolean
+  // Length of the full text, when the feed carried it.
+  words: number | null
   publishedAt: number
+}
+
+export type ReadResponse = {
+  item: Item
+  // Untrusted: src/article.tsx rebuilds it from an allowlist before showing it.
+  html: string | null
+  origin: 'feed' | 'page'
 }
 
 export type ItemsResponse = {

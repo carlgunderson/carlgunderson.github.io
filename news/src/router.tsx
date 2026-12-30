@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanst
 import { isItemType, isTopic, toCategory, type Category, type ItemType, type Topic } from '../shared/sources'
 import { instance } from '../shared/instance'
 import { Feed } from './components/Feed'
+import { Reader } from './components/Reader'
 import { Sources } from './components/Sources'
 import { Watchlist } from './components/Watchlist'
 
@@ -46,6 +47,14 @@ const sourcesRoute = createRoute({
   component: Sources,
 })
 
+const readRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/read/$id',
+  component: function ReadPage() {
+    return <Reader id={readRoute.useParams().id} />
+  },
+})
+
 const watchlistRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/watchlist',
@@ -53,7 +62,7 @@ const watchlistRoute = createRoute({
 })
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([feedRoute, sourcesRoute, watchlistRoute]),
+  routeTree: rootRoute.addChildren([feedRoute, sourcesRoute, readRoute, watchlistRoute]),
   defaultPreload: 'intent',
   scrollRestoration: true,
 })

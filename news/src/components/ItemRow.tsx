@@ -1,6 +1,7 @@
+import { Link } from '@tanstack/react-router'
 import { categories, sourceById, topics, type Category } from '../../shared/sources'
 import type { Item } from '../../shared/types'
-import { timeAgo } from '../time'
+import { readingTime, timeAgo } from '../time'
 import { SourceLogo } from './SourceLogo'
 
 const typeLabel = { video: 'Video', audio: 'Podcast', article: null } as const
@@ -56,6 +57,11 @@ export const ItemRow = ({ item, now, tab }: Props) => {
           {item.summary && <p className="item-summary">{item.summary}</p>}
         </div>
       </a>
+      {item.readable && (
+        <Link to="/read/$id" params={{ id: item.id }} preload={false} className="read-link" aria-label={`Read here: ${item.title}`}>
+          Read{item.words ? ` · ${readingTime(item.words)}` : ''}
+        </Link>
+      )}
     </li>
   )
 }

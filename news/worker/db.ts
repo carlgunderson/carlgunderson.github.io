@@ -1,3 +1,4 @@
+import { pageReadable } from '../shared/readable'
 import { sourceById } from '../shared/sources'
 import type { Item, ItemsResponse } from '../shared/types'
 
@@ -9,7 +10,10 @@ type Row = {
   summary: string | null
   image: string | null
   published_at: number
+  words: number | null
 }
+
+const COLUMNS = 'id, source_id, title, link, summary, image, items.published_at, words'
 
 // Items from sources removed from config are dropped from responses.
 const toItem = (r: Row): Item[] => {
@@ -26,6 +30,8 @@ const toItem = (r: Row): Item[] => {
   // older full-size images are bypassed.
   image: r.image ? `/api/img/${r.id}?w=320` : null,
   paywalled: !!source.paywalled,
+  readable: source.type === 'article' && (r.words !== null || pageReadable.has(source.id)),
+  words: r.words,
   publishedAt: r.published_at,
 }] : []
 }
@@ -75,7 +81,7 @@ export const listItems = async (
     where.push('(published_at < ? OR (published_at = ? AND id < ?))')
     params.push(c.publishedAt, c.publishedAt, c.id)
   }
-  const sql = `SELECT id, source_id, title, link, summary, image, published_at FROM items
+  const sql = `SELECT ${COLUMNS} FROM items
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
     ORDER BY published_at DESC, id DESC LIMIT ?`
   const { results } = await db.prepare(sql).bind(...params, limit + 1).all<Row>()
@@ -86,6 +92,14 @@ export const listItems = async (
     nextCursor: results.length > limit && last ? encodeCursor({ publishedAt: last.published_at, id: last.id }) : null,
     updatedAt: await lastSuccess(db),
   }
+}
+
+export const readableItem = async (db: D1Database, id: string) => {
+  const row = await db
+    .prepare(`SELECT ${COLUMNS}, html FROM items LEFT JOIN article_text ON item_id = id WHERE id = ?`)
+    .bind(id).first<Row & { html: string | null }>()
+  const [item] = row ? toItem(row) : []
+  return row && item ? { item, feedHtml: row.html } : null
 }
 
 export const itemImage = (db: D1Database, id: string) =>

@@ -25,6 +25,7 @@ export const toEntries = (news: FinnhubNews[]): ParsedEntry[] =>
       summary: cleanText(n.summary) || null,
       image: /^https?:\/\//.test(n.image) ? n.image : null,
       publishedAt: n.datetime ? n.datetime * 1000 : null,
+      content: null,
     }))
 
 export const fetchApiSource = (source: Source, env: Env) => {

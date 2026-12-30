@@ -4,7 +4,7 @@ import type { Category } from '../shared/sources'
 import { blend } from '../src/blend'
 
 const item = (id: string, category: Category): Item =>
-  ({ id, category, sourceId: 's', type: 'article', title: id, link: `https://x/${id}`, summary: null, image: null, paywalled: false, publishedAt: 0 })
+  ({ id, category, sourceId: 's', type: 'article', title: id, link: `https://x/${id}`, summary: null, image: null, paywalled: false, readable: false, words: null, publishedAt: 0 })
 
 describe('blend', () => {
   it('takes one of each category in turn, keeping order and every item', () => {

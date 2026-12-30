@@ -1,7 +1,7 @@
 import { DEFAULT_EVERY_MINUTES, sources, type Source } from '../shared/sources'
 import { instance } from '../shared/instance'
 import { fetchApiSource } from './apiSources'
-import { isShort, parseFeed, type ParsedEntry } from './parse'
+import { cleanText, isShort, parseFeed, type ParsedEntry } from './parse'
 
 const USER_AGENT = `${new URL(instance.siteUrl).host}/1.0 (personal feed reader)`
 const FETCH_TIMEOUT_MS = 20_000
@@ -19,7 +19,7 @@ export const itemId = async (sourceId: string, e: Pick<ParsedEntry, 'guid' | 'li
   return shortHash(new TextEncoder().encode(key))
 }
 
-type StoredItem = { id: string; link: string }
+type StoredItem = { id: string; link: string; words?: number | null }
 
 // Some outlets change an item's guid when they edit it (BBC appends #0, #1…),
 // so an unknown guid falls back to the stored item with the same link. Links
@@ -89,22 +89,38 @@ export const recentEntries = (entries: ParsedEntry[], now: number, retentionMs: 
     .sort((a, b) => b.publishedAt - a.publishedAt)
     .slice(0, MAX_ENTRIES_PER_SOURCE)
 
+// Shorter bodies are teasers, not articles worth a reader page.
+const MIN_ARTICLE_WORDS = 250
+const MAX_ARTICLE_CHARS = 300_000
+
+export const articleWords = (html: string | null) => {
+  if (!html || html.length > MAX_ARTICLE_CHARS) return null
+  const words = cleanText(html)?.split(' ').length ?? 0
+  return words >= MIN_ARTICLE_WORDS ? words : null
+}
+
 const storeEntries = async (db: D1Database, source: Source, entries: ParsedEntry[], now: number, retentionMs: number) => {
   const recent = recentEntries(entries, now, retentionMs)
   if (!recent.length) return 0
   const { results: stored } = await db
-    .prepare('SELECT id, link FROM items WHERE source_id = ? ORDER BY published_at DESC')
+    .prepare('SELECT id, link, words FROM items WHERE source_id = ? ORDER BY published_at DESC')
     .bind(source.id).all<StoredItem>()
   const ids = await assignIds(source.id, recent, entries, stored)
+  const storedWords = new Map(stored.map(s => [s.id, s.words ?? null]))
+  const words = recent.map((e, i) =>
+    storedWords.get(ids[i]) ?? (source.type === 'article' ? articleWords(e.content) : null))
   // The WHERE keeps unchanged rows untouched, so a refetch costs no D1 writes.
   const insert = db.prepare(
-    `INSERT INTO items (id, source_id, title, link, summary, image, published_at, fetched_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT (id) DO UPDATE SET title = excluded.title, summary = excluded.summary
-     WHERE items.title IS NOT excluded.title OR items.summary IS NOT excluded.summary`,
+    `INSERT INTO items (id, source_id, title, link, summary, image, published_at, fetched_at, words)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET title = excluded.title, summary = excluded.summary, words = excluded.words
+     WHERE items.title IS NOT excluded.title OR items.summary IS NOT excluded.summary OR items.words IS NOT excluded.words`,
   )
-  const rows = recent.map((e, i) =>
-    insert.bind(ids[i], source.id, e.title, e.link, e.summary, e.image, e.publishedAt, now))
+  const insertText = db.prepare('INSERT OR REPLACE INTO article_text (item_id, html, published_at) VALUES (?, ?, ?)')
+  const rows = recent.flatMap((e, i) => [
+    insert.bind(ids[i], source.id, e.title, e.link, e.summary, e.image, e.publishedAt, now, words[i]),
+    ...(words[i] && !storedWords.get(ids[i]) ? [insertText.bind(ids[i], e.content, e.publishedAt)] : []),
+  ])
   const results = await db.batch(rows)
   return results.reduce((n, r) => n + (r.meta.rows_written ?? 0), 0)
 }
@@ -169,6 +185,7 @@ export const ingest = async (env: Env, now = Date.now()) => {
 
   const cleanup = await DB.batch([
     DB.prepare('DELETE FROM items WHERE published_at < ?').bind(now - retentionMs),
+    DB.prepare('DELETE FROM article_text WHERE published_at < ?').bind(now - retentionMs),
     DB.prepare(
       `INSERT INTO meta (key, value) VALUES ('last_ingest', ?1)
        ON CONFLICT (key) DO UPDATE SET value = ?1`,

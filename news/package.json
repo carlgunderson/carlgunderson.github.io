@@ -22,6 +22,7 @@
     "deploy:paige": "CLOUDFLARE_ENV=paige pnpm build && wrangler deploy && wrangler d1 migrations apply paige-news --remote --env paige"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.171.0",
     "fast-xml-parser": "^5.12.1",
