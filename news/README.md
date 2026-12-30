@@ -8,6 +8,7 @@ Personal daily current-events reader. One Cloudflare Worker:
 - Fetches use conditional GET (ETag / Last-Modified), so unchanged feeds answer 304. Feeds that never do are skipped when the body is byte-identical to the last one.
 - Items are deduped per source by guid, then by link when the guid is new. YouTube Shorts are skipped.
 - The All tab takes the newest item of each category in turn, page by page, so high-volume sources don't bury the rest. `/feed.xml`, search and every other tab are newest first.
+- **Reader page** (`/read/<id>`, API `GET /api/read/<id>`): full text from the feed when it carries it (stored in `article_text`), otherwise fetched from the article page for the outlets in [`shared/readable.ts`](shared/readable.ts). Pages marked subscriber-only (`isAccessibleForFree: false`) are not shown. The browser extracts the text with Mozilla Readability and rebuilds it from a tag allowlist (`src/article.tsx`).
 - **`/feed.xml`**: combined RSS of the latest 100 items, for any RSS reader.
 - **Reader**: React + TanStack Router + TanStack Query, installable PWA. Same-origin only, no third-party requests, cookies or scripts, strict CSP, so it works in privacy-hardened browsers like Dia.
 

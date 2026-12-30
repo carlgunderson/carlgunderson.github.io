@@ -16,3 +16,5 @@ export const dayLabel = (t: number, now = Date.now()) => {
   const diff = Math.round((startOfDay(now) - startOfDay(t)) / 86_400_000)
   return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : dayFmt.format(t)
 }
+
+export const readingTime = (words: number) => `${Math.max(1, Math.round(words / 230))} min`

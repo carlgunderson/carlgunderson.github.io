@@ -15,6 +15,7 @@ describe('parseFeed', () => {
       summary: 'First paragraph — with link .',
       image: 'https://img.example.com/a.jpg',
       publishedAt: Date.parse('2026-12-12T15:00:00Z'),
+      content: expect.stringContaining('<p>First paragraph'),
     })
     expect(items[1]).toMatchObject({
       guid: null,
@@ -34,6 +35,7 @@ describe('parseFeed', () => {
       summary: 'Ideas worth spreading.',
       image: 'https://i4.ytimg.com/vi/VIDEO123/hqdefault.jpg',
       publishedAt: Date.parse('2026-12-11T18:00:00Z'),
+      content: null,
     })
   })
 

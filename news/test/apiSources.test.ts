@@ -8,7 +8,7 @@ describe('Finnhub market news', () => {
       { id: 2, datetime: 1_797_000_000, headline: 'No link', summary: '', url: '', image: '' },
     ])
     expect(entries).toEqual([
-      { guid: 'finnhub:1', title: 'Apple pops 5% after earnings beat', link: 'https://example.com/a', summary: 'Shares & more', image: null, publishedAt: 1_797_000_000_000 },
+      { guid: 'finnhub:1', title: 'Apple pops 5% after earnings beat', link: 'https://example.com/a', summary: 'Shares & more', image: null, publishedAt: 1_797_000_000_000, content: null },
     ])
   })
 })

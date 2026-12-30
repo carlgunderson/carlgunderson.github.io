@@ -5,8 +5,8 @@ type View = { category?: string; source?: string; q?: string }
 // The "All" tab. Search and source views stay strictly newest-first.
 export const isMixed = (v: View) => !v.category && !v.source && !v.q
 
-// Finance publishes about half of all items, which buries everything else in
-// a newest-first list. Take the newest of each category in turn instead.
+// One busy category (finance for Carl, crypto for Paige) buries everything
+// else in a newest-first list. Take the newest of each category in turn instead.
 // Nothing is dropped, and each category stays newest-first.
 export const blend = (items: Item[]): Item[] => {
   const queues = new Map<string, Item[]>()

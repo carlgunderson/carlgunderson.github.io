@@ -1,15 +1,17 @@
 import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
 import { isItemType, isTopic, toCategory, type Category, type ItemType, type Topic } from '../shared/sources'
+import { instance } from '../shared/instance'
 import { Feed } from './components/Feed'
+import { Reader } from './components/Reader'
 import { Sources } from './components/Sources'
 import { Watchlist } from './components/Watchlist'
 
 const Root = () => (
   <div className="app">
     <header className="masthead">
-      <Link to="/" search={{}} className="brand">CarlNews</Link>
+      <Link to="/" search={{}} className="brand">{instance.name}</Link>
       <nav className="masthead-links">
-        <Link to="/watchlist">Watchlist</Link>
+        {instance.markets && <Link to="/watchlist">Watchlist</Link>}
         <Link to="/sources">Sources</Link>
         <a href="/feed.xml">RSS</a>
       </nav>
@@ -45,6 +47,14 @@ const sourcesRoute = createRoute({
   component: Sources,
 })
 
+const readRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/read/$id',
+  component: function ReadPage() {
+    return <Reader id={readRoute.useParams().id} />
+  },
+})
+
 const watchlistRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/watchlist',
@@ -52,7 +62,7 @@ const watchlistRoute = createRoute({
 })
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([feedRoute, sourcesRoute, watchlistRoute]),
+  routeTree: rootRoute.addChildren([feedRoute, sourcesRoute, readRoute, watchlistRoute]),
   defaultPreload: 'intent',
   scrollRestoration: true,
 })

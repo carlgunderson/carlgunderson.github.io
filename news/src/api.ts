@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
-import type { ItemsResponse, MarketsResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
+import type { ItemsResponse, MarketsResponse, ReadResponse, SourcesResponse, WatchlistResponse } from '../shared/types'
 import { isMixed } from './blend'
 import type { Category, ItemType, Topic } from '../shared/sources'
 
@@ -32,6 +32,15 @@ export const justInQuery = queryOptions({
   queryKey: ['items', 'just-in'],
   queryFn: () => get<ItemsResponse>('/api/items?category=breaking&type=article&limit=20'),
 })
+
+export const readQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['read', id],
+    queryFn: () => get<ReadResponse>(`/api/read/${id}`),
+    // Articles don't change while being read.
+    staleTime: Infinity,
+    refetchInterval: false,
+  })
 
 export const sourcesQuery = queryOptions({
   queryKey: ['sources'],
